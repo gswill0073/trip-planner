@@ -1,3 +1,5 @@
+import type { MoneyAmount, TripExpense } from '../trip-budget/trip-budget.models';
+
 export type TravelMode = 'drive' | 'flight';
 
 export interface Coordinates {
@@ -52,6 +54,8 @@ export interface Trip {
   notes: string;
   legs: Leg[];
   sample?: boolean;
+  expenses?: TripExpense[];
+  budgetTarget?: MoneyAmount | null;
 }
 
 export type TripDetails = Pick<Trip, 'title' | 'startDate' | 'endDate' | 'notes'>;

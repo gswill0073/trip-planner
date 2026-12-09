@@ -22,6 +22,14 @@
   align-items: flex-start;
   margin: 0 0 21px;
 }
+.trip-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.itinerary-jump {
+  display: none;
+}
 .trip-header h1 {
   overflow-wrap: anywhere;
 }
@@ -47,6 +55,9 @@
   font-size: 0.9rem;
   white-space: pre-wrap;
 }
+.workspace-budget {
+  margin-bottom: 14px;
+}
 .planner-layout {
   display: grid;
   grid-template-columns: minmax(310px, 370px) minmax(0, 1fr);
@@ -58,6 +69,7 @@
 .itinerary {
   grid-area: itinerary;
   min-width: 0;
+  scroll-margin-top: 12px;
 }
 .map {
   grid-area: map;
@@ -68,7 +80,8 @@
   min-width: 0;
   scroll-margin-top: 12px;
 }
-.stop:focus-visible {
+.stop:focus-visible,
+.itinerary:focus-visible {
   outline: 2px solid var(--brand);
   border-radius: 16px;
   outline-offset: 3px;
@@ -109,6 +122,9 @@
 }
 
 @media (max-width: 800px) {
+  .itinerary-jump {
+    display: inline-flex;
+  }
   .planner-layout {
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;

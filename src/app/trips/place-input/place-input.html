@@ -12,6 +12,7 @@
     [ngModel]="draft().name"
     (ngModelChange)="changeName($event)"
     [ngModelOptions]="{ standalone: true }"
+    autocomplete="off"
     maxlength="100"
     placeholder="Enter a city, park or airport"
   />

@@ -61,6 +61,8 @@
         <input
           name="cost"
           type="number"
+          inputmode="decimal"
+          aria-describedby="activity-budget-hint"
           min="0"
           step="any"
           [ngModel]="draft().cost"
@@ -79,6 +81,7 @@
         </select>
       </label>
     </div>
+    <p class="field-hint" id="activity-budget-hint">This cost is included in the trip budget.</p>
     <label
       >Notes
       <textarea

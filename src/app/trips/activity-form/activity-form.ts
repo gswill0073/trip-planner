@@ -4,6 +4,7 @@ import { CURRENCIES } from '../data/trip.constants';
 import type { Activity, ActivityDetails, Stop } from '../data/trip.models';
 import { validWebUrl } from '../data/trip-utils';
 import { DialogFrame } from '../dialog-frame/dialog-frame';
+import { isAllowedAmount } from '../trip-budget/trip-budget-data';
 
 @Component({
   selector: 'app-activity-form',
@@ -14,6 +15,7 @@ import { DialogFrame } from '../dialog-frame/dialog-frame';
 export class ActivityForm {
   readonly activity = input<Activity>();
   readonly stop = input.required<Stop>();
+  readonly defaultCurrency = input('USD');
   readonly saved = output<ActivityDetails>();
   readonly cancelled = output<void>();
   protected readonly currencies = CURRENCIES;
@@ -30,7 +32,7 @@ export class ActivityForm {
       durationMinutes: activity?.durationMinutes ?? null,
       notes: activity?.notes ?? '',
       cost: activity?.cost ?? null,
-      currency: activity?.currency ?? 'USD',
+      currency: activity?.currency ?? this.defaultCurrency(),
       reservationDetails: activity?.reservationDetails ?? '',
       reservationUrl: activity?.reservationUrl ?? '',
     };
@@ -50,6 +52,15 @@ export class ActivityForm {
     }
     if (!validWebUrl(reservationUrl)) {
       this.error.set('Enter a reservation link that starts with https:// or http://.');
+      return;
+    }
+    const existing = this.activity();
+    if (
+      draft.cost !== null &&
+      (draft.cost !== existing?.cost || draft.currency !== existing?.currency) &&
+      !isAllowedAmount(draft.cost, draft.currency)
+    ) {
+      this.error.set('Enter a valid activity cost for the selected currency.');
       return;
     }
     this.error.set('');

@@ -44,7 +44,10 @@ export class TripMap {
   private readonly ready = signal<LeafletMap | null>(null);
   private readonly routeLayers = layerGroup();
   private readonly markerLayers = layerGroup();
-  private readonly route = computed(() => mapLegs(this.legs()));
+  // Trip activities and prices can change while the displayed route stays the same.
+  private readonly route = computed(() => mapLegs(this.legs()), {
+    equal: (previous, next) => JSON.stringify(previous) === JSON.stringify(next),
+  });
 
   constructor() {
     afterNextRender(() => this.start());
