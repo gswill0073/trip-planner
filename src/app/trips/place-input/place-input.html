@@ -11,7 +11,8 @@
     [required]="required()"
     [value]="draft().name"
     [savedPlaces]="savedPlaces()"
-    placeholder="Search a city, address, park or airport"
+    [airportCodes]="true"
+    placeholder="Search a city, address, park or airport code"
     (valueChanged)="changeName($event)"
     (placeSelected)="selectPlace($event)"
   />

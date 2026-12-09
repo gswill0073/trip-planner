@@ -27,20 +27,16 @@ interface PhotonFeature {
 export class PlaceSearch {
   private readonly cache = new Map<string, PlaceSuggestion[]>();
 
+  cachedResults(query: string, nearby: Coordinates | null): PlaceSuggestion[] | undefined {
+    return this.cache.get(searchUrl(query, nearby).toString());
+  }
+
   async search(
     query: string,
     nearby: Coordinates | null,
     signal: AbortSignal,
   ): Promise<PlaceSuggestion[]> {
-    const url = new URL(PHOTON_URL);
-    url.searchParams.set('q', query);
-    url.searchParams.set('limit', String(RESULT_LIMIT + 3));
-    if (nearby) {
-      url.searchParams.set('lat', String(nearby.latitude));
-      url.searchParams.set('lon', String(nearby.longitude));
-      url.searchParams.set('zoom', '12');
-    }
-
+    const url = searchUrl(query, nearby);
     const key = url.toString();
     const cached = this.cache.get(key);
     if (cached) return cached;
@@ -59,10 +55,16 @@ export class PlaceSearch {
       if (!suggestion) continue;
       const label = `${suggestion.name}|${suggestion.location}`.toLowerCase();
       if (!suggestions.has(label)) suggestions.set(label, suggestion);
-      if (suggestions.size === RESULT_LIMIT) break;
     }
 
-    const results = [...suggestions.values()];
+    const tokens = searchWords(query);
+    const candidates = [...suggestions.values()];
+    const matches = candidates.filter(({ name, location }) => {
+      const words = searchWords(name + ' ' + location);
+      return tokens.every((token) => words.some((word) => word.startsWith(token)));
+    });
+    const shortQuery = tokens.length === 1 && tokens[0].length <= 4;
+    const results = (matches.length || shortQuery ? matches : candidates).slice(0, RESULT_LIMIT);
     if (this.cache.size >= CACHE_LIMIT) {
       const oldest = this.cache.keys().next().value;
       if (oldest !== undefined) this.cache.delete(oldest);
@@ -70,6 +72,28 @@ export class PlaceSearch {
     this.cache.set(key, results);
     return results;
   }
+}
+
+function searchUrl(query: string, nearby: Coordinates | null): URL {
+  const url = new URL(PHOTON_URL);
+  url.searchParams.set('q', query.toLowerCase());
+  url.searchParams.set('limit', String(RESULT_LIMIT + 3));
+  if (nearby) {
+    url.searchParams.set('lat', String(nearby.latitude));
+    url.searchParams.set('lon', String(nearby.longitude));
+    url.searchParams.set('zoom', '12');
+  }
+  return url;
+}
+
+function searchWords(value: string): string[] {
+  return (
+    value
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/\p{M}/gu, '')
+      .match(/[\p{L}\p{N}]+/gu) ?? []
+  );
 }
 
 function toSuggestion({ geometry, properties }: PhotonFeature): PlaceSuggestion | null {
