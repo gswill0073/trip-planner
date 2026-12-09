@@ -2,7 +2,7 @@ import { Component, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EMPTY_PLACE_DRAFT, TRAVEL_OPTIONS } from '../data/trip.constants';
 import type { TravelMode, Trip, TripFormResult } from '../data/trip.models';
-import { readPlace } from '../data/trip-utils';
+import { readOptionalPlace, readPlace } from '../data/trip-utils';
 import { DialogFrame } from '../dialog-frame/dialog-frame';
 import { PlaceInput } from '../place-input/place-input';
 
@@ -23,6 +23,7 @@ export class TripForm {
   protected readonly endDate = linkedSignal(() => this.trip()?.endDate ?? '');
   protected readonly notes = linkedSignal(() => this.trip()?.notes ?? '');
   protected readonly mode = signal<TravelMode>('drive');
+  protected readonly origin = signal({ ...EMPTY_PLACE_DRAFT });
   protected readonly destination = signal({ ...EMPTY_PLACE_DRAFT });
   protected readonly error = signal('');
 
@@ -46,7 +47,7 @@ export class TripForm {
               details,
               firstLeg: {
                 mode: this.mode(),
-                origin: null,
+                origin: readOptionalPlace(this.origin()),
                 destination: readPlace(this.destination()),
                 departure: '',
                 arrival: '',

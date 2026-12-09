@@ -24,6 +24,18 @@ export class StopDetail {
         (a.startTime || '99:99').localeCompare(b.startTime || '99:99'),
     ),
   );
+  protected readonly exploreUrl = computed(() => {
+    const place = this.stop()?.place;
+    if (!place) return '';
+    const location = place.coordinates
+      ? `${place.name} (${place.coordinates.latitude.toFixed(4)}, ${place.coordinates.longitude.toFixed(4)})`
+      : place.name;
+    const query = new URLSearchParams({
+      api: '1',
+      query: 'Top-rated things to do near ' + location,
+    });
+    return 'https://www.google.com/maps/search/?' + query;
+  });
   protected readonly localTime = localTime;
   protected readonly validWebUrl = validWebUrl;
 }

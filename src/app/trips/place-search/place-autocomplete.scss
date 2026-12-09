@@ -1,0 +1,59 @@
+:host {
+  display: block;
+  min-width: 0;
+}
+
+ul {
+  list-style: none;
+  padding: 0;
+  margin: 5px 0 0;
+  max-height: 13rem;
+  overflow-y: auto;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: var(--surface-muted);
+}
+
+li {
+  display: grid;
+  align-content: center;
+  min-height: 45px;
+  padding: 7px 10px;
+  cursor: pointer;
+  overflow-wrap: anywhere;
+  font-size: 0.9rem;
+}
+
+li + li {
+  border-top: 1px solid var(--line);
+}
+
+li:hover,
+li[aria-selected='true'] {
+  background: var(--brand-soft);
+}
+
+li span,
+.search-status,
+.search-hint {
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.search-status,
+.search-hint {
+  margin: 5px 0 0;
+}
+
+.search-hint a {
+  display: block;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}

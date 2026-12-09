@@ -25,7 +25,7 @@
           <p class="stop-stay">{{ stop.place.timeZone }}</p>
         }
         @if (!stop.place.coordinates) {
-          <p class="stop-stay">Add coordinates in Edit stop to see it on the map.</p>
+          <p class="stop-stay">Choose a place in Edit stop to add a map pin.</p>
         }
       </div>
       <div class="manage-stop">
@@ -57,6 +57,9 @@
         <i class="icon icon-plus" aria-hidden="true"></i> Add activity
       </button>
     </div>
+    <a class="explore-link" [href]="exploreUrl()" target="_blank" rel="noopener noreferrer">
+      Explore nearby on Google Maps <i class="icon icon-arrow-up-right" aria-hidden="true"></i>
+    </a>
     @if (activities().length === 0) {
       <p class="empty">No activities planned for this stop yet.</p>
     } @else {

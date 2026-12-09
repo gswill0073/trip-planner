@@ -32,6 +32,10 @@ export function placeDraft(place: Place | null): PlaceDraft {
   };
 }
 
+export function readOptionalPlace(draft: PlaceDraft): Place | null {
+  return Object.values(draft).some((value) => value.trim()) ? readPlace(draft) : null;
+}
+
 export function readPlace(draft: PlaceDraft): Place {
   const name = draft.name.trim();
   if (!name) throw new Error('Enter a place name.');
