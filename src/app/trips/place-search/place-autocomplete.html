@@ -1,0 +1,57 @@
+<input
+  [id]="fieldId()"
+  [attr.aria-label]="label()"
+  [attr.aria-describedby]="fieldId() + '-hint'"
+  role="combobox"
+  aria-autocomplete="list"
+  [attr.aria-expanded]="results().length > 0"
+  [attr.aria-controls]="results().length ? listId() : null"
+  [attr.aria-activedescendant]="results()[activeIndex()] ? listId() + '-' + activeIndex() : null"
+  [value]="value()"
+  [required]="required()"
+  [attr.autofocus]="autofocus() ? '' : null"
+  [placeholder]="placeholder()"
+  autocomplete="off"
+  autocapitalize="off"
+  maxlength="100"
+  #field
+  (input)="!$event.isComposing && onInput(field.value)"
+  (compositionend)="onInput(field.value)"
+  (focus)="onFocus()"
+  (keydown)="onKeydown($event)"
+/>
+
+@if (results().length) {
+  <ul [id]="listId()" role="listbox" [attr.aria-label]="label() + ' suggestions'">
+    @for (item of results(); track item; let index = $index) {
+      <li
+        role="option"
+        [id]="listId() + '-' + index"
+        [attr.aria-selected]="activeIndex() === index"
+        (mousedown)="$event.preventDefault()"
+        (click)="select(item)"
+      >
+        <strong>{{ item.name }}</strong>
+        @if (item.location) {
+          <span>{{ item.location }}</span>
+        }
+      </li>
+    }
+  </ul>
+}
+
+<p
+  class="search-status"
+  role="status"
+  [class.visually-hidden]="!status() || (results().length > 0 && !searchFailed())"
+>
+  {{ status() }}
+</p>
+<p class="search-hint" [id]="fieldId() + '-hint'">
+  Pick a suggestion or use your own name.
+  @if (showAttribution()) {
+    <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
+      >© OpenStreetMap contributors</a
+    >
+  }
+</p>

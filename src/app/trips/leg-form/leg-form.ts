@@ -2,7 +2,7 @@ import { Component, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TRAVEL_OPTIONS } from '../data/trip.constants';
 import type { Leg, LegDetails, Place, TravelMode } from '../data/trip.models';
-import { placeDraft, readPlace } from '../data/trip-utils';
+import { placeDraft, readOptionalPlace, readPlace } from '../data/trip-utils';
 import { DialogFrame } from '../dialog-frame/dialog-frame';
 import { PlaceInput } from '../place-input/place-input';
 
@@ -33,11 +33,10 @@ export class LegForm {
   protected save(): void {
     this.error.set('');
     try {
-      const origin = this.origin();
       const mode = this.mode();
       this.saved.emit({
         mode,
-        origin: Object.values(origin).some((value) => value.trim()) ? readPlace(origin) : null,
+        origin: readOptionalPlace(this.origin()),
         destination: readPlace(this.destination()),
         departure: this.departure(),
         arrival: this.arrival(),

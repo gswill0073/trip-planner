@@ -5,22 +5,17 @@
       <span>(optional)</span>
     }
   </legend>
-  <input
-    [attr.aria-label]="label() + ' name'"
-    [attr.list]="fieldId() + '-places'"
+  <app-place-autocomplete
+    [fieldId]="fieldId()"
+    [label]="label() + ' name'"
     [required]="required()"
-    [ngModel]="draft().name"
-    (ngModelChange)="changeName($event)"
-    [ngModelOptions]="{ standalone: true }"
-    autocomplete="off"
-    maxlength="100"
-    placeholder="Enter a city, park or airport"
+    [value]="draft().name"
+    [savedPlaces]="savedPlaces()"
+    [airportCodes]="true"
+    placeholder="Search a city, address, park or airport code"
+    (valueChanged)="changeName($event)"
+    (placeSelected)="selectPlace($event)"
   />
-  <datalist [id]="fieldId() + '-places'">
-    @for (place of suggestions; track place.name) {
-      <option [value]="place.name"></option>
-    }
-  </datalist>
   <details>
     <summary>Coordinates and time zone</summary>
     <div class="form-row">
@@ -64,7 +59,7 @@
       }
     </datalist>
     <p class="field-hint">
-      Enter both coordinates to put this place on the map. Times are local to their place.
+      Search results add coordinates automatically. You can also enter them to add a map pin.
     </p>
   </details>
 </fieldset>

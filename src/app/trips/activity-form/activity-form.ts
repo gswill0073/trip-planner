@@ -1,14 +1,16 @@
-import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CURRENCIES } from '../data/trip.constants';
 import type { Activity, ActivityDetails, Stop } from '../data/trip.models';
 import { validWebUrl } from '../data/trip-utils';
 import { DialogFrame } from '../dialog-frame/dialog-frame';
+import { PlaceAutocomplete } from '../place-search/place-autocomplete';
+import type { PlaceSuggestion } from '../place-search/place-search';
 import { isAllowedAmount } from '../trip-budget/trip-budget-data';
 
 @Component({
   selector: 'app-activity-form',
-  imports: [FormsModule, DialogFrame],
+  imports: [FormsModule, DialogFrame, PlaceAutocomplete],
   templateUrl: './activity-form.html',
   styleUrl: './activity-form.scss',
 })
@@ -37,6 +39,35 @@ export class ActivityForm {
       reservationUrl: activity?.reservationUrl ?? '',
     };
   });
+
+  protected readonly savedActivities = computed(() =>
+    this.stop()
+      .activities.filter((activity) => activity.id !== this.activity()?.id)
+      .map(({ name, location }) => ({ name, location, timeZone: '', coordinates: null })),
+  );
+  private autofilledLocation: string | null = null;
+
+  protected changeName(name: string): void {
+    const draft = this.draft();
+    const nameChanged = name.trim().toLowerCase() !== draft.name.trim().toLowerCase();
+    if (nameChanged && this.autofilledLocation === draft.location) {
+      this.autofilledLocation = null;
+      this.draft.set({ ...draft, name, location: '' });
+      return;
+    }
+    this.update('name', name);
+  }
+
+  protected selectActivity(place: PlaceSuggestion): void {
+    const location = place.location.slice(0, 150);
+    this.autofilledLocation = location;
+    this.draft.update((draft) => ({ ...draft, name: place.name, location }));
+  }
+
+  protected changeLocation(location: string): void {
+    this.autofilledLocation = null;
+    this.update('location', location);
+  }
 
   protected update<K extends keyof ActivityDetails>(field: K, value: ActivityDetails[K]): void {
     this.draft.update((draft) => ({ ...draft, [field]: value }));

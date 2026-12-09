@@ -27,7 +27,11 @@ npm run build
 - Add intermediate stops and edit the destination as a stop. Select a stop to zoom in when it has coordinates.
 - Plan activities on different dates at the same stop, with local times, duration, notes, costs and reservations.
 - Add trip costs and a budget target. Activity costs are included automatically, and totals are shown per currency.
-- Use built-in example places or enter any place name, with optional decimal coordinates and IANA time zone.
+- Search for origins, destinations, stops and activity venues, or enter your own names. Selecting a route place fills in its map coordinates. Activity suggestions favor the stop’s area when its coordinates are available.
+
+Place suggestions use the public [Photon](https://github.com/komoot/photon) service with [OpenStreetMap data](https://www.openstreetmap.org/copyright). No API key or backend is required for occasional personal use. The browser sends the search text and, for activity searches, the selected stop’s coordinates when available. Saved trip places and activities at the current stop can supply suggestions when online search has no results or is unavailable. Manual entry is always available. Each stop also has a Google Maps link to browse nearby things to do and see ratings.
+
+Airport codes for scheduled-service airports come from the bundled public-domain [OurAirports data](https://ourairports.com/data/). To refresh the index, download the current `airports.csv` and run `python3 scripts/update-airport-index.py /path/to/airports.csv`. The current snapshot is from [December 9, 2026](https://github.com/davidmegginson/ourairports-data/commit/f40eed21eb19af61b02a06d3b210300ab044ace8).
 
 The route map connects points with straight lines. OpenStreetMap tiles load online under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The itinerary and plotted points remain usable if tiles fail. The default tile endpoint lives in `trip-map.constants.ts`. The hero photo is [Jackson Lake Lodge, U.S. National Park Service](https://npgallery.nps.gov/AssetDetail/8ea61956-b47f-4413-98fd-32baf1978433), public domain.
 
@@ -39,4 +43,4 @@ Dates are calendar dates. Leg and activity times use local wall-clock values and
 
 ## Next phases
 
-This prototype saves trips in the current browser's local storage. Sign-in, shared trips, cloud sync, geocoding and turn-by-turn directions are later phases. Before cloud deployment, choose an authentication method, define invite expiry and revocation, and test ownership and membership with backend rules. Use a hosting rewrite for Angular paths, or choose hash routing if publishing to GitHub Pages without a rewrite.
+This prototype saves trips in the current browser's local storage. Sign-in, shared trips, cloud sync and turn-by-turn directions are later phases. Before cloud deployment, choose an authentication method, define invite expiry and revocation, and test ownership and membership with backend rules. Use a hosting rewrite for Angular paths, or choose hash routing if publishing to GitHub Pages without a rewrite.

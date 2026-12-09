@@ -3,22 +3,27 @@
   (dismissed)="cancelled.emit()"
 >
   <form class="planner-form" ngNativeValidate (ngSubmit)="save()">
-    <label
-      >Activity name
-      <input
-        name="name"
-        [ngModel]="draft().name"
-        (ngModelChange)="update('name', $event)"
-        required
-        maxlength="100"
-        autofocus
-    /></label>
+    <div class="activity-name">
+      <label for="activity-name">Activity name</label>
+      <app-place-autocomplete
+        fieldId="activity-name"
+        label="Activity name"
+        placeholder="Search for an attraction, trail or venue"
+        [value]="draft().name"
+        [nearby]="stop().place.coordinates"
+        [savedPlaces]="savedActivities()"
+        [required]="true"
+        [autofocus]="true"
+        (valueChanged)="changeName($event)"
+        (placeSelected)="selectActivity($event)"
+      />
+    </div>
     <label
       >Location
       <input
         name="location"
         [ngModel]="draft().location"
-        (ngModelChange)="update('location', $event)"
+        (ngModelChange)="changeLocation($event)"
         maxlength="150"
         [placeholder]="stop().place.name"
     /></label>

@@ -43,6 +43,14 @@
   margin: 0;
   font-size: 1rem;
 }
+.explore-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 36px;
+  font-size: 0.85rem;
+  font-weight: 750;
+}
 .empty {
   margin: 12px 0 0;
   color: var(--muted);

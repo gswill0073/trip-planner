@@ -27,5 +27,11 @@
   </div>
 </header>
 <main id="main-content" tabindex="-1">
+  @if (navigationFailed()) {
+    <div class="navigation-error notice error">
+      <p role="alert">That page couldn’t load. Reload this page and try again.</p>
+      <button class="button secondary" type="button" (click)="reloadPage()">Reload page</button>
+    </div>
+  }
   <router-outlet />
 </main>

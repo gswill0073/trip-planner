@@ -60,3 +60,11 @@ nav {
 .theme-toggle {
   margin-left: 12px;
 }
+.navigation-error {
+  max-width: 720px;
+  margin: 16px auto;
+  width: calc(100% - 32px);
+}
+.navigation-error p {
+  margin: 0 0 8px;
+}
