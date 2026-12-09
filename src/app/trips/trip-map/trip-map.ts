@@ -66,9 +66,13 @@ export class TripMap {
       const selected = this.selectedId();
       const legs = this.route();
       if (!currentMap) return;
+      const host = currentMap.getContainer();
+      const focused = host.ownerDocument.activeElement;
+      const focusedStop = host.contains(focused) ? focused?.getAttribute('data-stop-id') : null;
       this.markerLayers.clearLayers();
       for (const point of visiblePoints(legs, selected)) {
-        this.drawMarker(point, !!selected && point.stopId === selected);
+        const element = this.drawMarker(point, point.stopId === selected);
+        if (focusedStop && point.stopId === focusedStop) element?.focus({ preventScroll: true });
       }
     });
     effect(() => {
@@ -134,7 +138,7 @@ export class TripMap {
     this.ready.set(currentMap);
   }
 
-  private drawMarker(point: MapPoint, selected: boolean): void {
+  private drawMarker(point: MapPoint, selected: boolean): HTMLElement | undefined {
     const classes = ['waypoint-marker'];
     if (!point.stopId) classes.push('origin');
     if (selected) classes.push('selected');
@@ -151,8 +155,20 @@ export class TripMap {
       }),
     });
     const stopId = point.stopId;
-    if (stopId) pin.on('click', () => this.stopSelected.emit(stopId));
     pin.addTo(this.markerLayers);
+    const element = pin.getElement();
+    if (stopId && element) {
+      pin.on('click', () => this.stopSelected.emit(stopId));
+      element.dataset['stopId'] = stopId;
+      element.setAttribute('aria-label', `Stop ${point.number}: ${point.name}`);
+      element.setAttribute('aria-pressed', String(selected));
+      element.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        if (!event.repeat) this.stopSelected.emit(stopId);
+      });
+    }
+    return element;
   }
 
   private frameSelection(
