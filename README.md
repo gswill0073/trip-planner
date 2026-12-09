@@ -13,6 +13,8 @@ npm start
 
 Open [http://localhost:4200](http://localhost:4200). The app defaults to dark mode and remembers the browser's theme choice.
 
+On macOS 12 or 13, use a compatible Node.js 22 release (22.22.3 or later in the 22 line) and run `NG_BUILD_SASS_EMBEDDED=0 npm start` to use Angular's JavaScript Sass compiler.
+
 ```bash
 npm test -- --watch=false
 npm run build
@@ -24,6 +26,7 @@ npm run build
 - Add drive and flight legs, enter flight information, and move whole legs with their stops and activities.
 - Add intermediate stops and edit the destination as a stop. Select a stop to zoom in when it has coordinates.
 - Plan activities on different dates at the same stop, with local times, duration, notes, costs and reservations.
+- Add trip costs and a budget target. Activity costs are included automatically, and totals are shown per currency.
 - Use built-in example places or enter any place name, with optional decimal coordinates and IANA time zone.
 
 The route map connects points with straight lines. OpenStreetMap tiles load online under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The itinerary and plotted points remain usable if tiles fail. The default tile endpoint lives in `trip-map.constants.ts`. The hero photo is [Jackson Lake Lodge, U.S. National Park Service](https://npgallery.nps.gov/AssetDetail/8ea61956-b47f-4413-98fd-32baf1978433), public domain.

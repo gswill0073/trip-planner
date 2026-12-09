@@ -37,10 +37,21 @@
           <p class="trip-notes">{{ trip.notes }}</p>
         }
       </div>
-      <button class="button secondary" type="button" (click)="editor.set({ kind: 'trip' })">
-        <i class="icon icon-pencil" aria-hidden="true"></i> Edit trip
-      </button>
+      <div class="trip-actions">
+        <button
+          class="button secondary itinerary-jump"
+          type="button"
+          (click)="itinerarySection.focus()"
+        >
+          <i class="icon icon-list" aria-hidden="true"></i> Jump to itinerary
+        </button>
+        <button class="button secondary" type="button" (click)="editor.set({ kind: 'trip' })">
+          <i class="icon icon-pencil" aria-hidden="true"></i> Edit trip
+        </button>
+      </div>
     </div>
+
+    <app-trip-budget class="workspace-budget" [trip]="trip" />
 
     <div class="planner-layout">
       <app-trip-map
@@ -49,17 +60,18 @@
         [selectedId]="selectionId()"
         (stopSelected)="selectStop($event, true)"
       />
-      <app-itinerary
-        class="itinerary"
-        [legs]="trip.legs"
-        [selectedId]="selectionId()"
-        (legAdded)="editor.set({ kind: 'leg' })"
-        (legEdited)="editor.set({ kind: 'leg', leg: $event })"
-        (legRemoved)="deletion.set({ kind: 'leg', leg: $event })"
-        (legMoved)="moveLeg($event)"
-        (stopAdded)="editor.set({ kind: 'stop', legId: $event })"
-        (stopSelected)="selectStop($event, true)"
-      />
+      <div class="itinerary" #itinerarySection tabindex="-1">
+        <app-itinerary
+          [legs]="trip.legs"
+          [selectedId]="selectionId()"
+          (legAdded)="editor.set({ kind: 'leg' })"
+          (legEdited)="editor.set({ kind: 'leg', leg: $event })"
+          (legRemoved)="deletion.set({ kind: 'leg', leg: $event })"
+          (legMoved)="moveLeg($event)"
+          (stopAdded)="editor.set({ kind: 'stop', legId: $event })"
+          (stopSelected)="selectStop($event, true)"
+        />
+      </div>
       <div class="stop" #detail tabindex="-1" role="region" aria-labelledby="stop-detail-title">
         @let selected = selection();
         <app-stop-detail
@@ -126,6 +138,7 @@
           <app-activity-form
             [stop]="editor.stop"
             [activity]="editor.activity"
+            [defaultCurrency]="trip.budgetTarget?.currency ?? 'USD'"
             (saved)="saveActivity($event)"
             (cancelled)="this.editor.set(null)"
           />

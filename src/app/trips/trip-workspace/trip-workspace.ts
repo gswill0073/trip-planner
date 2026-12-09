@@ -29,6 +29,7 @@ import { Itinerary } from '../itinerary/itinerary';
 import { LegForm } from '../leg-form/leg-form';
 import { StopDetail } from '../stop-detail/stop-detail';
 import { StopForm } from '../stop-form/stop-form';
+import { TripBudget } from '../trip-budget/trip-budget';
 import { TripForm } from '../trip-form/trip-form';
 import { TripMap } from '../trip-map/trip-map';
 
@@ -43,6 +44,7 @@ import { TripMap } from '../trip-map/trip-map';
     RouterLink,
     StopDetail,
     StopForm,
+    TripBudget,
     TripForm,
     TripMap,
   ],
@@ -161,7 +163,7 @@ export class TripWorkspace {
         }));
     if (saved) {
       this.editor.set(null);
-      this.selectStop(newStop.id);
+      this.selectStop(newStop.id, !stop);
     }
   }
 

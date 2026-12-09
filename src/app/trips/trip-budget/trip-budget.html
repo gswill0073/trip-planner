@@ -1,0 +1,218 @@
+<section class="panel budget" aria-labelledby="trip-budget-title">
+  <div class="budget-icon"><i class="icon icon-wallet" aria-hidden="true"></i></div>
+  <div class="budget-summary">
+    <h2 id="trip-budget-title">Trip budget</h2>
+    <div class="estimate" aria-live="polite" aria-atomic="true">
+      @if (totals().length) {
+        <span>Estimated total</span>
+        <div class="amounts">
+          @for (total of totals(); track total.currency) {
+            <strong>{{
+              total.amount | currency: total.currency : moneyDisplay(total.currency)
+            }}</strong>
+          }
+        </div>
+      } @else {
+        <span>No costs added yet</span>
+      }
+    </div>
+  </div>
+  @if (target(); as target) {
+    <p class="target-summary">
+      {{ target.amount | currency: target.currency : moneyDisplay(target.currency) }} target
+      <strong [class.over-budget]="target.difference < 0">
+        @if (target.difference < 0) {
+          {{ -target.difference | currency: target.currency : moneyDisplay(target.currency) }} over
+        } @else {
+          {{ target.difference | currency: target.currency : moneyDisplay(target.currency) }} left
+        }
+      </strong>
+    </p>
+  }
+  <div class="budget-actions">
+    <button class="button secondary" type="button" (click)="open({ kind: 'details' })">
+      Budget details
+    </button>
+    <button class="button primary" type="button" (click)="openExpense()">
+      <i class="icon icon-plus" aria-hidden="true"></i> Add cost
+    </button>
+  </div>
+</section>
+
+@if (view(); as view) {
+  <app-dialog-frame [heading]="heading()" (dismissed)="close()">
+    <div #budgetContent class="budget-content" tabindex="-1">
+      @if (removing(); as expense) {
+        <p class="remove-copy">Remove {{ expense.name }} from this trip’s budget?</p>
+        <div class="dialog-actions">
+          <button
+            class="button secondary"
+            type="button"
+            (click)="open({ kind: 'details' })"
+            data-initial-focus
+          >
+            Cancel
+          </button>
+          <button class="button danger" type="button" (click)="remove()">Remove cost</button>
+        </div>
+      } @else if (view.kind === 'details') {
+        <div class="dialog-summary">
+          <div>
+            <h3>Estimated total</h3>
+            @if (totals().length) {
+              <div class="amounts">
+                @for (total of totals(); track total.currency) {
+                  <strong>{{
+                    total.amount | currency: total.currency : moneyDisplay(total.currency)
+                  }}</strong>
+                }
+              </div>
+              @if (totals().length > 1) {
+                <p>Each currency has its own total.</p>
+              }
+            } @else {
+              <p>Add costs for flights, lodging, food, or anything else you want to plan for.</p>
+            }
+          </div>
+          <button class="button primary" type="button" (click)="openExpense()">
+            <i class="icon icon-plus" aria-hidden="true"></i> Add cost
+          </button>
+        </div>
+        <div class="target-details">
+          <div>
+            <h3>Budget target</h3>
+            @if (target(); as target) {
+              <p>
+                {{
+                  target.planned | currency: target.currency : moneyDisplay(target.currency)
+                }}
+                planned of
+                {{ target.amount | currency: target.currency : moneyDisplay(target.currency) }}
+              </p>
+              @if (otherCurrencies()) {
+                <p>This target includes costs in {{ target.currency }}.</p>
+              }
+            }
+          </div>
+          <button class="button secondary" type="button" (click)="openTarget()">
+            {{ target() ? 'Edit target' : 'Set target' }}
+          </button>
+        </div>
+        @if (expenses().length) {
+          <h3 class="item-heading">Trip costs</h3>
+          <ul class="budget-items">
+            @for (expense of expenses(); track expense.id) {
+              <li>
+                <div class="item-name">
+                  <strong>{{ expense.name }}</strong><span>{{
+                    categoryLabels[expense.category]
+                  }}</span>
+                </div>
+                <span class="item-cost">{{
+                  expense.amount | currency: expense.currency : moneyDisplay(expense.currency)
+                }}</span>
+                <div class="item-actions">
+                  <button
+                    class="icon-button"
+                    type="button"
+                    [attr.aria-label]="'Edit cost for ' + expense.name"
+                    (click)="openExpense(expense)"
+                  >
+                    <i class="icon icon-pencil" aria-hidden="true"></i>
+                  </button>
+                  <button
+                    class="icon-button"
+                    type="button"
+                    [attr.aria-label]="'Remove cost for ' + expense.name"
+                    (click)="requestRemoval(expense)"
+                  >
+                    <i class="icon icon-trash-2" aria-hidden="true"></i>
+                  </button>
+                </div>
+              </li>
+            }
+          </ul>
+        }
+        @if (activities().length) {
+          <h3 class="item-heading">Activity costs</h3>
+          <ul class="budget-items">
+            @for (activity of activities(); track activity.id) {
+              <li>
+                <div class="item-name">
+                  <strong>{{ activity.name }}</strong><span>{{ activity.stop }}</span>
+                </div>
+                <span class="item-cost">{{
+                  activity.amount | currency: activity.currency : moneyDisplay(activity.currency)
+                }}</span>
+              </li>
+            }
+          </ul>
+        }
+      } @else {
+        <form class="planner-form" ngNativeValidate (ngSubmit)="save()">
+          @if (view.kind === 'expense') {
+            <label
+              >Cost name
+              <input
+                name="name"
+                [(ngModel)]="name"
+                required
+                maxlength="100"
+                placeholder="Hotel, rental car, park pass…"
+                autofocus
+                data-initial-focus
+            /></label>
+            <label
+              >Category
+              <select name="category" [(ngModel)]="category">
+                @for (category of categories; track category[0]) {
+                  <option [value]="category[0]">{{ category[1] }}</option>
+                }
+              </select>
+            </label>
+          }
+          <div class="form-row">
+            <label
+              >{{ view.kind === 'target' ? 'Target amount' : 'Amount' }}
+              <input
+                name="amount"
+                type="number"
+                inputmode="decimal"
+                min="0"
+                [max]="maxAmount"
+                [step]="amountStep()"
+                [(ngModel)]="amount"
+                required
+                [attr.data-initial-focus]="view.kind === 'target' ? '' : null"
+              />
+            </label>
+            <label
+              >Currency
+              <select name="currency" [(ngModel)]="currency">
+                @for (option of currencies; track option) {
+                  <option [value]="option">{{ option }}</option>
+                }
+              </select>
+            </label>
+          </div>
+          @if (error()) {
+            <p class="notice error" role="alert">{{ error() }}</p>
+          }
+          <div class="dialog-actions budget-form-actions">
+            @if (view.kind === 'target' && target()) {
+              <button class="button secondary remove-target" type="button" (click)="clearTarget()">
+                Clear target
+              </button>
+            }
+            <button class="button secondary" type="button" (click)="open({ kind: 'details' })">
+              Back
+            </button>
+            <button class="button primary" type="submit">
+              {{ view.kind === 'target' ? 'Save target' : 'Save cost' }}
+            </button>
+          </div>
+        </form>
+      }
+    </div>
+  </app-dialog-frame>
+}

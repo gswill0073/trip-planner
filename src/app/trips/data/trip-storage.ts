@@ -1,3 +1,4 @@
+import { EXPENSE_CATEGORIES, MAX_BUDGET_AMOUNT } from '../trip-budget/trip-budget.constants';
 import type { StorageSnapshot } from './trip.models';
 
 function record(value: unknown): value is Record<string, unknown> {
@@ -91,6 +92,25 @@ function leg(value: unknown): boolean {
   );
 }
 
+function money(value: Record<string, unknown>): boolean {
+  return (
+    typeof value['currency'] === 'string' &&
+    /^[A-Z]{3}$/.test(value['currency']) &&
+    typeof value['amount'] === 'number' &&
+    value['amount'] >= 0 &&
+    value['amount'] <= MAX_BUDGET_AMOUNT
+  );
+}
+
+function expense(value: unknown): boolean {
+  return (
+    record(value) &&
+    money(value) &&
+    strings(value, ['id', 'name', 'category']) &&
+    Object.hasOwn(EXPENSE_CATEGORIES, String(value['category']))
+  );
+}
+
 function trip(value: unknown): boolean {
   return (
     record(value) &&
@@ -98,7 +118,11 @@ function trip(value: unknown): boolean {
     date(value['startDate']) &&
     date(value['endDate']) &&
     Array.isArray(value['legs']) &&
-    value['legs'].every(leg)
+    value['legs'].every(leg) &&
+    (value['expenses'] === undefined ||
+      (Array.isArray(value['expenses']) && value['expenses'].every(expense))) &&
+    (value['budgetTarget'] == null ||
+      (record(value['budgetTarget']) && money(value['budgetTarget'])))
   );
 }
 

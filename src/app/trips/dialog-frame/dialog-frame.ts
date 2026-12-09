@@ -1,6 +1,7 @@
 import {
   afterNextRender,
   Component,
+  DestroyRef,
   ElementRef,
   inject,
   input,
@@ -21,6 +22,24 @@ export class DialogFrame {
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
 
   constructor() {
-    afterNextRender(() => this.dialog().nativeElement.showModal());
+    const lifecycle = inject(DestroyRef);
+    afterNextRender(() => {
+      const dialog = this.dialog().nativeElement;
+      const document = dialog.ownerDocument;
+      const opener = document.activeElement;
+      dialog.showModal();
+      lifecycle.onDestroy(() => {
+        if (dialog.open) dialog.close();
+        queueMicrotask(() => {
+          if (
+            document.activeElement === document.body &&
+            opener instanceof HTMLElement &&
+            opener.isConnected
+          ) {
+            opener.focus({ preventScroll: true });
+          }
+        });
+      });
+    });
   }
 }
