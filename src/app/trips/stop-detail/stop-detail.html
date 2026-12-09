@@ -1,0 +1,130 @@
+<section class="panel detail" aria-labelledby="stop-detail-title">
+  @if (stop(); as stop) {
+    <div class="stop-header">
+      <div>
+        <p class="stop-type">
+          <i class="icon icon-map-pin" aria-hidden="true"></i>
+          {{ isDestination() ? 'Destination' : 'Route stop' }}
+        </p>
+        <h2 id="stop-detail-title">{{ stop.place.name }}</h2>
+        @if (stop.arrivalDate || stop.departureDate) {
+          <p class="stop-stay">
+            @if (
+              stop.arrivalDate && stop.departureDate && stop.arrivalDate !== stop.departureDate
+            ) {
+              {{ stop.arrivalDate | date: 'MMM d' : 'UTC' }} –
+              {{ stop.departureDate | date: 'MMM d, y' : 'UTC' }}
+            } @else if (stop.arrivalDate) {
+              {{ stop.arrivalDate | date: 'MMM d, y' : 'UTC' }}
+            } @else {
+              Leaves {{ stop.departureDate | date: 'MMM d, y' : 'UTC' }}
+            }
+          </p>
+        }
+        @if (stop.place.timeZone) {
+          <p class="stop-stay">{{ stop.place.timeZone }}</p>
+        }
+        @if (!stop.place.coordinates) {
+          <p class="stop-stay">Add coordinates in Edit stop to see it on the map.</p>
+        }
+      </div>
+      <div class="manage-stop">
+        <button
+          class="icon-button"
+          type="button"
+          (click)="edited.emit()"
+          aria-label="Edit stop"
+          title="Edit stop"
+        >
+          <i class="icon icon-pencil" aria-hidden="true"></i>
+        </button>
+        @if (!isDestination()) {
+          <button
+            class="icon-button"
+            type="button"
+            (click)="removed.emit()"
+            aria-label="Remove stop"
+            title="Remove stop"
+          >
+            <i class="icon icon-trash-2" aria-hidden="true"></i>
+          </button>
+        }
+      </div>
+    </div>
+    <div class="activity-heading">
+      <h3>Activities</h3>
+      <button class="button primary" type="button" (click)="activityAdded.emit()">
+        <i class="icon icon-plus" aria-hidden="true"></i> Add activity
+      </button>
+    </div>
+    @if (activities().length === 0) {
+      <p class="empty">No activities planned for this stop yet.</p>
+    } @else {
+      <ul class="activity-list">
+        @for (activity of activities(); track activity.id) {
+          <li class="activity">
+            <div>
+              <h4>{{ activity.name }}</h4>
+              <div class="activity-meta">
+                @if (activity.date) {
+                  <span>{{ activity.date | date: 'EEE, MMM d, y' : 'UTC' }}</span>
+                }
+                @if (activity.startTime) {
+                  <span>{{ localTime(activity.startTime) }}</span>
+                }
+                @if (activity.durationMinutes !== null) {
+                  <span>{{ activity.durationMinutes }} min</span>
+                }
+                @if (activity.cost !== null) {
+                  <span>{{ activity.cost | currency: activity.currency : 'code' }}</span>
+                }
+              </div>
+              @if (activity.location) {
+                <p><i class="icon icon-map-pin" aria-hidden="true"></i> {{ activity.location }}</p>
+              }
+              @if (activity.notes) {
+                <p class="multiline">{{ activity.notes }}</p>
+              }
+              @if (activity.reservationDetails) {
+                <p class="multiline">
+                  <strong>Reservation</strong> {{ activity.reservationDetails }}
+                </p>
+              }
+              @if (activity.reservationUrl && validWebUrl(activity.reservationUrl)) {
+                <a [href]="activity.reservationUrl" target="_blank" rel="noopener noreferrer"
+                  >Reservation link <i class="icon icon-arrow-up-right" aria-hidden="true"></i
+                ></a>
+              }
+            </div>
+            <div class="activity-actions">
+              <button
+                class="icon-button"
+                type="button"
+                (click)="activityEdited.emit(activity)"
+                [attr.aria-label]="'Edit ' + activity.name"
+              >
+                <i class="icon icon-pencil" aria-hidden="true"></i>
+              </button>
+              <button
+                class="icon-button"
+                type="button"
+                (click)="activityRemoved.emit(activity)"
+                [attr.aria-label]="'Remove ' + activity.name"
+              >
+                <i class="icon icon-trash-2" aria-hidden="true"></i>
+              </button>
+            </div>
+          </li>
+        }
+      </ul>
+    }
+  } @else {
+    <div class="placeholder">
+      <span class="placeholder-icon"><i class="icon icon-map-pin" aria-hidden="true"></i></span>
+      <div>
+        <h2 id="stop-detail-title">Stop details</h2>
+        <p>Select a stop on the map or in the itinerary to plan activities there.</p>
+      </div>
+    </div>
+  }
+</section>

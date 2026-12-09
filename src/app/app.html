@@ -1,0 +1,31 @@
+<a class="skip-link" href="#main-content">Skip to content</a>
+<header class="site-header">
+  <div class="header-content">
+    <a class="wordmark" routerLink="/" aria-label="Waypoint home">
+      <span class="brand-icon"><i class="icon icon-compass" aria-hidden="true"></i></span>
+      Waypoint
+    </a>
+    <nav aria-label="Main navigation">
+      <a routerLink="/" class="nav-link"
+        ><i class="icon icon-map" aria-hidden="true"></i> My trips</a
+      >
+    </nav>
+    <button
+      class="theme-toggle icon-button"
+      type="button"
+      (click)="themes.toggle()"
+      [attr.aria-label]="themes.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+      [title]="themes.theme() === 'dark' ? 'Switch to light mode' : 'Switch to dark mode'"
+    >
+      <i
+        class="icon"
+        [class.icon-sun]="themes.theme() === 'dark'"
+        [class.icon-moon]="themes.theme() === 'light'"
+        aria-hidden="true"
+      ></i>
+    </button>
+  </div>
+</header>
+<main id="main-content" tabindex="-1">
+  <router-outlet />
+</main>

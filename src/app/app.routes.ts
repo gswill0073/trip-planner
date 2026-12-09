@@ -1,0 +1,16 @@
+import type { Routes } from '@angular/router';
+
+export const routes: Routes = [
+  {
+    path: '',
+    title: 'My trips · Waypoint',
+    loadComponent: () => import('./trips/trip-list/trip-list').then((m) => m.TripList),
+  },
+  {
+    path: 'trips/:id',
+    title: 'Trip planner · Waypoint',
+    loadComponent: () =>
+      import('./trips/trip-workspace/trip-workspace').then((m) => m.TripWorkspace),
+  },
+  { path: '**', redirectTo: '' },
+];

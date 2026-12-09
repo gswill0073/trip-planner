@@ -1,0 +1,120 @@
+<app-dialog-frame
+  [heading]="activity() ? 'Edit activity' : 'Add activity'"
+  (dismissed)="cancelled.emit()"
+>
+  <form class="planner-form" ngNativeValidate (ngSubmit)="save()">
+    <label
+      >Activity name
+      <input
+        name="name"
+        [ngModel]="draft().name"
+        (ngModelChange)="update('name', $event)"
+        required
+        maxlength="100"
+        autofocus
+    /></label>
+    <label
+      >Location
+      <input
+        name="location"
+        [ngModel]="draft().location"
+        (ngModelChange)="update('location', $event)"
+        maxlength="150"
+        [placeholder]="stop().place.name"
+    /></label>
+    <div class="form-row">
+      <label
+        >Date
+        <input
+          name="date"
+          type="date"
+          [ngModel]="draft().date"
+          (ngModelChange)="update('date', $event)"
+      /></label>
+      <label
+        >Start time
+        <input
+          name="startTime"
+          type="time"
+          [ngModel]="draft().startTime"
+          (ngModelChange)="update('startTime', $event)"
+      /></label>
+    </div>
+    <p class="field-hint">
+      {{
+        stop().place.timeZone ? 'Local time in ' + stop().place.timeZone : 'Local time at the stop'
+      }}
+    </p>
+    <label
+      >Duration (minutes)
+      <input
+        name="duration"
+        type="number"
+        min="1"
+        step="1"
+        [ngModel]="draft().durationMinutes"
+        (ngModelChange)="update('durationMinutes', $event)"
+    /></label>
+    <div class="form-row">
+      <label
+        >Estimated cost
+        <input
+          name="cost"
+          type="number"
+          min="0"
+          step="any"
+          [ngModel]="draft().cost"
+          (ngModelChange)="update('cost', $event)"
+      /></label>
+      <label
+        >Currency
+        <select
+          name="currency"
+          [ngModel]="draft().currency"
+          (ngModelChange)="update('currency', $event)"
+        >
+          @for (currency of currencies; track currency) {
+            <option [value]="currency">{{ currency }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <label
+      >Notes
+      <textarea
+        name="notes"
+        rows="2"
+        maxlength="3000"
+        [ngModel]="draft().notes"
+        (ngModelChange)="update('notes', $event)"
+      ></textarea>
+    </label>
+    <label
+      >Reservation details
+      <textarea
+        name="reservationDetails"
+        rows="2"
+        maxlength="1000"
+        [ngModel]="draft().reservationDetails"
+        (ngModelChange)="update('reservationDetails', $event)"
+      ></textarea>
+    </label>
+    <label
+      >Reservation link
+      <input
+        name="reservationUrl"
+        type="url"
+        maxlength="1000"
+        [ngModel]="draft().reservationUrl"
+        (ngModelChange)="update('reservationUrl', $event)"
+        placeholder="https://"
+    /></label>
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+    <div class="dialog-actions">
+      <button type="button" class="button secondary" (click)="cancelled.emit()">Cancel</button>
+      <button type="submit" class="button primary">Save activity</button>
+    </div>
+  </form>
+</app-dialog-frame>

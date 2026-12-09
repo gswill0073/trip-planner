@@ -1,0 +1,152 @@
+<section class="panel itinerary" aria-labelledby="itinerary-heading">
+  <div class="panel-heading">
+    <h2 id="itinerary-heading">Itinerary</h2>
+    <button class="button primary" type="button" (click)="legAdded.emit()">
+      <i class="icon icon-plus" aria-hidden="true"></i> Add leg
+    </button>
+  </div>
+
+  @if (legs().length === 0) {
+    <div class="empty-itinerary">
+      <i class="icon icon-route" aria-hidden="true"></i>
+      <p>Add a flight or drive to start your route.</p>
+    </div>
+  }
+
+  <ol class="leg-list">
+    @for (leg of legs(); track leg.id; let index = $index) {
+      @if (gaps()[index]) {
+        <li class="notice gap">
+          <i class="icon icon-unlink" aria-hidden="true"></i> This leg starts away from the previous
+          destination.
+        </li>
+      }
+      <li class="leg-card">
+        <div class="leg-heading">
+          <span class="mode-icon" [class.flight]="leg.mode === 'flight'">
+            <i
+              class="icon"
+              [class.icon-plane]="leg.mode === 'flight'"
+              [class.icon-car-front]="leg.mode === 'drive'"
+              aria-hidden="true"
+            ></i>
+          </span>
+          <div>
+            <p class="mode">
+              {{ leg.mode === 'flight' ? 'Flight' : 'Drive' }}
+              @if (leg.flightNumber) {
+                <span>· {{ leg.flightNumber }}</span>
+              }
+            </p>
+            <h3>{{ leg.destination.place.name }}</h3>
+            @if (leg.origin) {
+              <p class="origin">From {{ leg.origin.name }}</p>
+            }
+          </div>
+        </div>
+
+        @if (leg.departure || leg.arrival) {
+          <div class="times">
+            @if (leg.departure) {
+              <span
+                >Departs {{ leg.departure.split('T')[0] | date: 'MMM d' : 'UTC' }} ·
+                {{ localTime(leg.departure.split('T')[1]) }}
+                @if (leg.origin?.timeZone) {
+                  <small>{{ leg.origin?.timeZone }}</small>
+                }
+              </span>
+            }
+            @if (leg.arrival) {
+              <span
+                >Arrives {{ leg.arrival.split('T')[0] | date: 'MMM d' : 'UTC' }} ·
+                {{ localTime(leg.arrival.split('T')[1]) }}
+                @if (leg.destination.place.timeZone) {
+                  <small>{{ leg.destination.place.timeZone }}</small>
+                }
+              </span>
+            }
+          </div>
+        }
+
+        <ul class="stop-list">
+          @for (stop of stops(leg); track stop.id) {
+            <li>
+              <button
+                class="stop-button"
+                type="button"
+                [attr.aria-pressed]="selectedId() === stop.id"
+                (click)="stopSelected.emit(stop.id)"
+              >
+                <i
+                  class="icon"
+                  [class.icon-map-pin]="stop.place.coordinates"
+                  [class.icon-map-pin-off]="!stop.place.coordinates"
+                  aria-hidden="true"
+                ></i>
+                <span>{{ stop.place.name }}</span>
+                @if (stop.activities.length) {
+                  <span
+                    class="activity-count"
+                    [attr.aria-label]="stop.activities.length + ' activities'"
+                    >{{ stop.activities.length }}</span
+                  >
+                }
+                <i class="icon icon-chevron-right" aria-hidden="true"></i>
+              </button>
+            </li>
+          }
+        </ul>
+        <div class="leg-actions">
+          <button
+            class="button secondary add-stop"
+            type="button"
+            (click)="stopAdded.emit(leg.id)"
+            [attr.aria-label]="'Add stop to ' + leg.destination.place.name"
+          >
+            <i class="icon icon-plus" aria-hidden="true"></i> Stop
+          </button>
+          <span class="leg-manage">
+            <button
+              class="icon-button"
+              type="button"
+              [disabled]="index === 0"
+              (click)="legMoved.emit({ id: leg.id, offset: -1 })"
+              [attr.aria-label]="'Move ' + leg.destination.place.name + ' up'"
+              title="Move leg up"
+            >
+              <i class="icon icon-arrow-up" aria-hidden="true"></i>
+            </button>
+            <button
+              class="icon-button"
+              type="button"
+              [disabled]="index === legs().length - 1"
+              (click)="legMoved.emit({ id: leg.id, offset: 1 })"
+              [attr.aria-label]="'Move ' + leg.destination.place.name + ' down'"
+              title="Move leg down"
+            >
+              <i class="icon icon-arrow-down" aria-hidden="true"></i>
+            </button>
+            <button
+              class="icon-button"
+              type="button"
+              (click)="legEdited.emit(leg)"
+              [attr.aria-label]="'Edit leg to ' + leg.destination.place.name"
+              title="Edit leg"
+            >
+              <i class="icon icon-pencil" aria-hidden="true"></i>
+            </button>
+            <button
+              class="icon-button"
+              type="button"
+              (click)="legRemoved.emit(leg)"
+              [attr.aria-label]="'Remove leg to ' + leg.destination.place.name"
+              title="Remove leg"
+            >
+              <i class="icon icon-trash-2" aria-hidden="true"></i>
+            </button>
+          </span>
+        </div>
+      </li>
+    }
+  </ol>
+</section>

@@ -1,0 +1,69 @@
+<fieldset>
+  <legend>
+    {{ label() }}
+    @if (!required()) {
+      <span>(optional)</span>
+    }
+  </legend>
+  <input
+    [attr.aria-label]="label() + ' name'"
+    [attr.list]="fieldId() + '-places'"
+    [required]="required()"
+    [ngModel]="draft().name"
+    (ngModelChange)="changeName($event)"
+    [ngModelOptions]="{ standalone: true }"
+    maxlength="100"
+    placeholder="Enter a city, park or airport"
+  />
+  <datalist [id]="fieldId() + '-places'">
+    @for (place of suggestions; track place.name) {
+      <option [value]="place.name"></option>
+    }
+  </datalist>
+  <details>
+    <summary>Coordinates and time zone</summary>
+    <div class="form-row">
+      <label
+        >Latitude
+        <input
+          type="number"
+          step="any"
+          min="-90"
+          max="90"
+          [ngModel]="draft().latitude"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="update('latitude', $event)"
+          placeholder="43.7511"
+      /></label>
+      <label
+        >Longitude
+        <input
+          type="number"
+          step="any"
+          min="-180"
+          max="180"
+          [ngModel]="draft().longitude"
+          [ngModelOptions]="{ standalone: true }"
+          (ngModelChange)="update('longitude', $event)"
+          placeholder="-110.7274"
+      /></label>
+    </div>
+    <label
+      >Time zone
+      <input
+        [attr.list]="fieldId() + '-zones'"
+        [ngModel]="draft().timeZone"
+        [ngModelOptions]="{ standalone: true }"
+        (ngModelChange)="update('timeZone', $event)"
+        placeholder="America/Denver"
+    /></label>
+    <datalist [id]="fieldId() + '-zones'">
+      @for (zone of timeZones; track zone) {
+        <option [value]="zone"></option>
+      }
+    </datalist>
+    <p class="field-hint">
+      Enter both coordinates to put this place on the map. Times are local to their place.
+    </p>
+  </details>
+</fieldset>

@@ -1,0 +1,84 @@
+<div class="dashboard">
+  <section class="hero" aria-labelledby="dashboard-heading">
+    <img class="hero-image" ngSrc="tetons.webp" alt="" fill priority />
+    <div class="hero-content">
+      <h1 id="dashboard-heading">My trips</h1>
+      <p>Plan the route, find your stops, and keep the details of each day in one place.</p>
+      <button class="button primary" type="button" (click)="creating.set(true)">
+        <i class="icon icon-plus" aria-hidden="true"></i> New trip
+      </button>
+    </div>
+    <span class="hero-caption"
+      ><i class="icon icon-map-pin" aria-hidden="true"></i> Grand Teton National Park</span
+    >
+  </section>
+
+  <section aria-labelledby="saved-heading" class="saved-trips">
+    <div class="section-heading">
+      <h2 id="saved-heading">Saved trips</h2>
+      <span class="local-note"
+        ><i class="icon icon-laptop" aria-hidden="true"></i> Saved in this browser</span
+      >
+    </div>
+    @if (storageError()) {
+      <p class="notice error" role="alert">{{ storageError() }}</p>
+    }
+    <div class="trip-grid">
+      @for (trip of trips(); track trip.id) {
+        <a class="trip-card panel" [routerLink]="['/trips', trip.id]">
+          <span class="trip-icon"
+            ><i
+              class="icon"
+              [class.icon-mountain]="trip.sample"
+              [class.icon-route]="!trip.sample"
+              aria-hidden="true"
+            ></i
+          ></span>
+          <div class="trip-meta">
+            @if (trip.sample) {
+              <span class="sample-label">Sample trip</span>
+            }
+            <h3>{{ trip.title }}</h3>
+            <p class="trip-date">
+              <i class="icon icon-calendar-days" aria-hidden="true"></i>
+              @if (trip.startDate && trip.endDate) {
+                {{ trip.startDate | date: 'MMM d, y' : 'UTC' }} –
+                {{ trip.endDate | date: 'MMM d, y' : 'UTC' }}
+              } @else if (trip.startDate) {
+                Starts {{ trip.startDate | date: 'MMM d, y' : 'UTC' }}
+              } @else if (trip.endDate) {
+                Ends {{ trip.endDate | date: 'MMM d, y' : 'UTC' }}
+              } @else {
+                Dates flexible
+              }
+            </p>
+            <div class="trip-stats">
+              <span
+                ><i class="icon icon-route" aria-hidden="true"></i>
+                <ng-container [ngPlural]="trip.legs.length">
+                  <ng-template ngPluralCase="=1">1 leg</ng-template>
+                  <ng-template ngPluralCase="other">{{ trip.legs.length }} legs</ng-template>
+                </ng-container>
+              </span>
+              <span
+                ><i class="icon icon-map-pin" aria-hidden="true"></i>
+                <ng-container [ngPlural]="countStops(trip)">
+                  <ng-template ngPluralCase="=1">1 stop</ng-template>
+                  <ng-template ngPluralCase="other">{{ countStops(trip) }} stops</ng-template>
+                </ng-container>
+              </span>
+            </div>
+          </div>
+          <i class="icon icon-arrow-up-right card-arrow" aria-hidden="true"></i>
+        </a>
+      }
+      <button class="new-card" type="button" (click)="creating.set(true)">
+        <span class="trip-icon"><i class="icon icon-plus" aria-hidden="true"></i></span>
+        <span><strong>Plan a new trip</strong><small>Start with a destination</small></span>
+      </button>
+    </div>
+  </section>
+</div>
+@if (creating()) {
+  <app-trip-form (saved)="create($event)" (cancelled)="creating.set(false)" />
+}

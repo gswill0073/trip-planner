@@ -1,0 +1,55 @@
+<app-dialog-frame [heading]="trip() ? 'Edit trip' : 'New trip'" (dismissed)="cancelled.emit()">
+  <form class="planner-form" ngNativeValidate (ngSubmit)="save()">
+    <label
+      >Trip name
+      <input
+        name="title"
+        [(ngModel)]="title"
+        required
+        maxlength="100"
+        placeholder="Summer in the national parks"
+        autofocus
+    /></label>
+    <div class="form-row">
+      <label>Start date <input type="date" name="startDate" [(ngModel)]="startDate" /></label>
+      <label
+        >End date <input type="date" name="endDate" [(ngModel)]="endDate" [min]="startDate()"
+      /></label>
+    </div>
+    @if (!trip()) {
+      <label
+        >First leg
+        <select name="mode" [(ngModel)]="mode">
+          @for (item of modes; track item.value) {
+            <option [value]="item.value">{{ item.label }}</option>
+          }
+        </select>
+      </label>
+      <app-place-input
+        fieldId="first-destination"
+        label="First destination"
+        [required]="true"
+        [(draft)]="destination"
+      />
+    }
+    <label
+      >Trip notes
+      <textarea
+        name="notes"
+        [(ngModel)]="notes"
+        rows="3"
+        maxlength="3000"
+        placeholder="What should everyone remember?"
+      ></textarea>
+    </label>
+    @if (error()) {
+      <p class="notice error" role="alert">{{ error() }}</p>
+    }
+    <div class="dialog-actions">
+      <button type="button" class="button secondary" (click)="cancelled.emit()">Cancel</button>
+      <button type="submit" class="button primary">
+        {{ trip() ? 'Save trip' : 'Create trip' }}
+      </button>
+    </div>
+  </form>
+</app-dialog-frame>

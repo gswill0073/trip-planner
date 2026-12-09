@@ -1,0 +1,28 @@
+<section class="panel map-card" aria-labelledby="route-map-title">
+  <div class="map-heading">
+    <h2 id="route-map-title">Route map</h2>
+    <button
+      type="button"
+      class="button secondary"
+      (click)="showRoute()"
+      [disabled]="!pointsAvailable()"
+    >
+      <i class="icon icon-scan" aria-hidden="true"></i> Fit route
+    </button>
+  </div>
+  <div class="map-stage">
+    <div class="waypoint-map" #mapHost role="region" aria-label="Interactive route map"></div>
+    @if (tileError()) {
+      <p class="map-note notice" role="status">
+        Map tiles are unavailable. Your plotted stops and route lines are still visible.
+      </p>
+    } @else if (!pointsAvailable()) {
+      <p class="map-note notice">Add coordinates to a stop to show it on the map.</p>
+    }
+  </div>
+  <div class="map-footer">
+    <span><i class="drive-line" aria-hidden="true"></i> Drive</span>
+    <span><i class="flight-line" aria-hidden="true"></i> Flight</span>
+    <span class="map-purpose">Straight lines between mapped points</span>
+  </div>
+</section>

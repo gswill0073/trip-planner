@@ -1,0 +1,65 @@
+import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import { FormsModule } from '@angular/forms';
+import { CURRENCIES } from '../data/trip.constants';
+import type { Activity, ActivityDetails, Stop } from '../data/trip.models';
+import { validWebUrl } from '../data/trip-utils';
+import { DialogFrame } from '../dialog-frame/dialog-frame';
+
+@Component({
+  selector: 'app-activity-form',
+  imports: [FormsModule, DialogFrame],
+  templateUrl: './activity-form.html',
+  styleUrl: './activity-form.scss',
+})
+export class ActivityForm {
+  readonly activity = input<Activity>();
+  readonly stop = input.required<Stop>();
+  readonly saved = output<ActivityDetails>();
+  readonly cancelled = output<void>();
+  protected readonly currencies = CURRENCIES;
+  protected readonly error = signal('');
+  protected readonly draft = linkedSignal<ActivityDetails>(() => {
+    const activity = this.activity();
+    return {
+      name: activity?.name ?? '',
+      location: activity?.location ?? '',
+      date:
+        activity?.date ??
+        (this.stop().arrivalDate === this.stop().departureDate ? this.stop().arrivalDate : ''),
+      startTime: activity?.startTime ?? '',
+      durationMinutes: activity?.durationMinutes ?? null,
+      notes: activity?.notes ?? '',
+      cost: activity?.cost ?? null,
+      currency: activity?.currency ?? 'USD',
+      reservationDetails: activity?.reservationDetails ?? '',
+      reservationUrl: activity?.reservationUrl ?? '',
+    };
+  });
+
+  protected update<K extends keyof ActivityDetails>(field: K, value: ActivityDetails[K]): void {
+    this.draft.update((draft) => ({ ...draft, [field]: value }));
+  }
+
+  protected save(): void {
+    const draft = this.draft();
+    const name = draft.name.trim();
+    const reservationUrl = draft.reservationUrl.trim();
+    if (!name) {
+      this.error.set('Enter an activity name.');
+      return;
+    }
+    if (!validWebUrl(reservationUrl)) {
+      this.error.set('Enter a reservation link that starts with https:// or http://.');
+      return;
+    }
+    this.error.set('');
+    this.saved.emit({
+      ...draft,
+      name,
+      reservationUrl,
+      location: draft.location.trim(),
+      notes: draft.notes.trim(),
+      reservationDetails: draft.reservationDetails.trim(),
+    });
+  }
+}

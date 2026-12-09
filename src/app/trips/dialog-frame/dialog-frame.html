@@ -1,0 +1,14 @@
+<dialog #dialog aria-labelledby="dialog-title" (close)="dismissed.emit()">
+  <div class="dialog-header">
+    <h2 id="dialog-title">{{ heading() }}</h2>
+    <button class="icon-button" type="button" aria-label="Close dialog" (click)="dialog.close()">
+      <i class="icon icon-x" aria-hidden="true"></i>
+    </button>
+  </div>
+  <div class="dialog-content">
+    @if (storageError()) {
+      <p class="notice error" role="alert">{{ storageError() }}</p>
+    }
+    <ng-content />
+  </div>
+</dialog>

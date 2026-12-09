@@ -1,0 +1,67 @@
+.map-card {
+  overflow: hidden;
+}
+.map-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  gap: 6px;
+}
+.map-heading h2 {
+  font-size: 1.18rem;
+  margin: 0;
+}
+.map-stage {
+  position: relative;
+  isolation: isolate;
+}
+.waypoint-map {
+  width: 100%;
+  height: clamp(335px, 49vh, 520px);
+  background-color: var(--map-ground);
+  background-image:
+    linear-gradient(var(--map-grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--map-grid) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+.map-note {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  max-width: calc(100% - 70px);
+  z-index: 600;
+  pointer-events: none;
+}
+.map-footer {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px 17px;
+  padding: 11px 16px;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.map-footer span {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.map-footer i {
+  width: 24px;
+  border-top: 3px solid var(--map-drive);
+}
+.map-footer .flight-line {
+  border-top: 3px dashed var(--map-flight);
+}
+.map-purpose {
+  margin-left: auto;
+}
+@media (max-width: 720px) {
+  .waypoint-map {
+    height: clamp(265px, 43vh, 420px);
+  }
+  .map-purpose {
+    margin-left: 0;
+  }
+}
