@@ -74,12 +74,14 @@
 .map {
   grid-area: map;
   min-width: 0;
+  scroll-margin-top: 12px;
 }
 .stop {
   grid-area: stop;
   min-width: 0;
   scroll-margin-top: 12px;
 }
+.map:focus-visible,
 .stop:focus-visible,
 .itinerary:focus-visible {
   outline: 2px solid var(--brand);

@@ -27,6 +27,13 @@
         maxlength="150"
         [placeholder]="stop().place.name"
     /></label>
+    <p class="field-hint">
+      @if (draft().coordinates) {
+        <i class="icon icon-map-pin" aria-hidden="true"></i> This activity has a map pin.
+      } @else {
+        Choose a search result to add a map pin.
+      }
+    </p>
     <div class="form-row">
       <label
         >Date

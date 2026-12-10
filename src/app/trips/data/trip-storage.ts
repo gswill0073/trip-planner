@@ -33,9 +33,7 @@ function nullableNumber(value: unknown): boolean {
   return value === null || (typeof value === 'number' && Number.isFinite(value) && value >= 0);
 }
 
-function place(value: unknown): boolean {
-  if (!record(value) || !strings(value, ['name', 'timeZone'])) return false;
-  const point = value['coordinates'];
+function coordinates(point: unknown): boolean {
   return (
     point === null ||
     (record(point) &&
@@ -44,6 +42,10 @@ function place(value: unknown): boolean {
       typeof point['longitude'] === 'number' &&
       Math.abs(point['longitude']) <= 180)
   );
+}
+
+function place(value: unknown): boolean {
+  return record(value) && strings(value, ['name', 'timeZone']) && coordinates(value['coordinates']);
 }
 
 function activity(value: unknown): boolean {
@@ -59,6 +61,7 @@ function activity(value: unknown): boolean {
       'reservationUrl',
     ]) &&
     /^[A-Z]{3}$/.test(String(value['currency'])) &&
+    (value['coordinates'] === undefined || coordinates(value['coordinates'])) &&
     date(value['date']) &&
     time(value['startTime']) &&
     nullableNumber(value['cost']) &&

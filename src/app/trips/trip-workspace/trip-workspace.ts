@@ -15,6 +15,7 @@ import { RouterLink } from '@angular/router';
 import { ActivityForm } from '../activity-form/activity-form';
 import type {
   ActivityDetails,
+  Leg,
   LegDetails,
   LegMove,
   PendingDeletion,
@@ -57,6 +58,7 @@ export class TripWorkspace {
   private readonly injector = inject(Injector);
   private readonly detail = viewChild<ElementRef<HTMLElement>>('detail');
   private readonly map = viewChild(TripMap);
+  private readonly mapRegion = viewChild('mapRegion', { read: ElementRef<HTMLElement> });
 
   protected readonly storageError = this.store.storageError;
   protected readonly trip = computed(() =>
@@ -103,11 +105,21 @@ export class TripWorkspace {
   });
 
   protected selectStop(id: string, reveal = false): void {
-    if (this.selectionId() === id) this.map()?.focusStop(id);
+    if (this.selectionId() === id) this.map()?.focusStop();
     else this.selectionId.set(id);
     if (reveal && window.matchMedia('(max-width: 800px)').matches) {
       afterNextRender(() => this.detail()?.nativeElement.focus(), { injector: this.injector });
     }
+  }
+
+  protected viewLocalMap(id: string): void {
+    this.selectStop(id);
+    this.mapRegion()?.nativeElement.focus();
+  }
+
+  protected editLeg(leg: Leg): void {
+    this.selectStop(leg.destination.id);
+    this.editor.set({ kind: 'leg', leg });
   }
 
   protected saveTrip({ details }: TripFormResult): void {

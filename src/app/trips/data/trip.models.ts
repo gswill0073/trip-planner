@@ -17,6 +17,7 @@ export interface Activity {
   id: string;
   name: string;
   location: string;
+  coordinates?: Coordinates | null;
   date: string;
   startTime: string;
   durationMinutes: number | null;
@@ -60,6 +61,7 @@ export interface Trip {
 
 export type TripDetails = Pick<Trip, 'title' | 'startDate' | 'endDate' | 'notes'>;
 export type ActivityDetails = Omit<Activity, 'id'>;
+export type ActivityVenue = Pick<Place, 'name' | 'coordinates'> & Pick<Activity, 'location'>;
 export type LegDetails = Pick<Leg, 'mode' | 'origin' | 'departure' | 'arrival' | 'flightNumber'> & {
   destination: Place;
 };
@@ -92,7 +94,7 @@ export type TripEditor =
   | { kind: 'trip' }
   | { kind: 'leg'; leg?: Leg }
   | { kind: 'stop'; legId: string; stop?: Stop }
-  | { kind: 'activity'; legId: string; stop: Stop; activity?: Activity };
+  | { kind: 'activity'; legId: string; stop: Stop; activity?: Activity; venue?: ActivityVenue };
 
 export type PendingDeletion =
   | { kind: 'leg'; leg: Leg }

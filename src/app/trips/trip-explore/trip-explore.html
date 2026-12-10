@@ -1,0 +1,113 @@
+<div class="explore">
+  <a class="back-link" routerLink="/"
+    ><i class="icon icon-arrow-left" aria-hidden="true"></i> My trips</a
+  >
+
+  <div class="explore-heading">
+    <h1>Explore trip ideas</h1>
+    <button
+      class="button secondary"
+      type="button"
+      [attr.aria-pressed]="viewingShortlist()"
+      (click)="viewingShortlist.set(!viewingShortlist())"
+    >
+      <i class="icon icon-bookmark" aria-hidden="true"></i> Saved ideas ({{ shortlist().size }})
+    </button>
+  </div>
+
+  <div class="choices" role="group" aria-label="Trip type">
+    @for (type of tripTypes; track type.label) {
+      <button
+        class="button secondary choice"
+        type="button"
+        [attr.aria-pressed]="!viewingShortlist() && selectedType() === type"
+        (click)="selectType(type)"
+      >
+        {{ type.label }}
+      </button>
+    }
+  </div>
+
+  @if (shortlistError()) {
+    <p class="notice error" role="alert">{{ shortlistError() }}</p>
+  }
+  @if (storageError()) {
+    <p class="notice error" role="alert">{{ storageError() }}</p>
+  }
+
+  @if (viewingShortlist()) {
+    <h2>Saved ideas</h2>
+  } @else {
+    <div class="choices regions" role="group" aria-label="Region">
+      @for (region of selectedType().regions; track region.label) {
+        <button
+          class="button secondary choice"
+          type="button"
+          [attr.aria-pressed]="selectedRegion() === region"
+          (click)="selectedRegion.set(region)"
+        >
+          {{ region.label }}
+        </button>
+      }
+    </div>
+    <h2>Ideas for {{ selectedRegion().label }}</h2>
+  }
+
+  <div class="destination-grid">
+    @for (entry of ideas(); track entry.idea.id) {
+      @let idea = entry.idea;
+      <article class="panel destination">
+        <img
+          [src]="'destinations/' + idea.id + '.webp'"
+          alt=""
+          width="800"
+          height="480"
+          loading="lazy"
+        />
+        <div class="destination-body">
+          <p class="region-label">{{ idea.regionLabel }}</p>
+          <h3>{{ idea.place.name }}</h3>
+          <ul aria-label="Points of interest">
+            @for (highlight of idea.highlights; track highlight) {
+              <li><i class="icon icon-map-pin" aria-hidden="true"></i> {{ highlight }}</li>
+            }
+          </ul>
+          <div class="card-actions">
+            <button
+              class="button primary"
+              type="button"
+              (click)="planning.set(entry)"
+              [attr.aria-label]="'Plan a trip to ' + idea.place.name"
+            >
+              Plan this trip
+            </button>
+            <button
+              class="button secondary"
+              type="button"
+              [attr.aria-pressed]="shortlist().has(idea.id)"
+              [attr.aria-label]="'Save ' + idea.place.name + ' as an idea'"
+              (click)="toggleSaved(idea.id)"
+            >
+              <i class="icon icon-bookmark" aria-hidden="true"></i>
+              {{ shortlist().has(idea.id) ? 'Saved' : 'Save idea' }}
+            </button>
+          </div>
+        </div>
+      </article>
+    } @empty {
+      <p class="notice">Save a destination while browsing to find it here later.</p>
+    }
+  </div>
+  <a class="photo-credits" href="destinations/credits.html" target="_blank" rel="noopener"
+    >Photo credits</a
+  >
+</div>
+
+@if (planning(); as selected) {
+  <app-trip-form
+    [suggestedDestination]="selected.idea.place"
+    [suggestedMode]="selected.mode"
+    (saved)="create($event)"
+    (cancelled)="planning.set(null)"
+  />
+}

@@ -258,6 +258,9 @@ p {
 .waypoint-map .route-flight {
   stroke: var(--map-flight);
 }
+.waypoint-map .activity-spoke {
+  stroke: var(--map-flight);
+}
 .waypoint-marker {
   color: var(--brand-ink);
   background: var(--brand);
@@ -272,6 +275,11 @@ p {
 .waypoint-marker.selected {
   outline: 3px solid var(--brand);
   outline-offset: 2px;
+}
+.waypoint-marker.activity-marker {
+  background: var(--map-flight);
+  color: var(--surface);
+  font-size: 17px;
 }
 .waypoint-marker.origin {
   background: var(--surface);

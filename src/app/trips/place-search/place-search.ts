@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import type { Coordinates, Place } from '../data/trip.models';
 
-const PHOTON_URL = 'https://photon.komoot.io/api/';
+export const PHOTON_URL = 'https://photon.komoot.io/';
 const RESULT_LIMIT = 5;
 const CACHE_LIMIT = 40;
 
@@ -13,6 +13,8 @@ interface PhotonFeature {
   geometry?: { type?: string; coordinates?: number[] };
   properties?: {
     name?: string;
+    osm_key?: string;
+    osm_value?: string;
     street?: string;
     housenumber?: string;
     district?: string;
@@ -41,16 +43,9 @@ export class PlaceSearch {
     const cached = this.cache.get(key);
     if (cached) return cached;
 
-    const response = await fetch(url, {
-      signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
-      credentials: 'omit',
-      referrerPolicy: 'no-referrer',
-    });
-    if (!response.ok) throw new Error('Place search is unavailable.');
-
-    const data: { features: PhotonFeature[] } = await response.json();
+    const features = await requestPhotonFeatures(url, signal);
     const suggestions = new Map<string, PlaceSuggestion>();
-    for (const feature of data.features) {
+    for (const feature of features) {
       const suggestion = toSuggestion(feature);
       if (!suggestion) continue;
       const label = `${suggestion.name}|${suggestion.location}`.toLowerCase();
@@ -74,8 +69,23 @@ export class PlaceSearch {
   }
 }
 
+export async function requestPhotonFeatures(
+  url: URL,
+  signal: AbortSignal,
+): Promise<PhotonFeature[]> {
+  const response = await fetch(url, {
+    signal: AbortSignal.any([signal, AbortSignal.timeout(6000)]),
+    credentials: 'omit',
+    referrerPolicy: 'no-referrer',
+  });
+  if (!response.ok) throw new Error('Place search is unavailable.');
+  const data: { features?: PhotonFeature[] } = await response.json();
+  if (!Array.isArray(data.features)) throw new Error('Place search returned incomplete results.');
+  return data.features;
+}
+
 function searchUrl(query: string, nearby: Coordinates | null): URL {
-  const url = new URL(PHOTON_URL);
+  const url = new URL('api/', PHOTON_URL);
   url.searchParams.set('q', query.toLowerCase());
   url.searchParams.set('limit', String(RESULT_LIMIT + 3));
   if (nearby) {
@@ -96,7 +106,7 @@ function searchWords(value: string): string[] {
   );
 }
 
-function toSuggestion({ geometry, properties }: PhotonFeature): PlaceSuggestion | null {
+export function toSuggestion({ geometry, properties }: PhotonFeature): PlaceSuggestion | null {
   const [longitude, latitude] = geometry?.coordinates ?? [];
   if (
     geometry?.type !== 'Point' ||

@@ -22,18 +22,18 @@ npm run build
 
 ## What works
 
-- Create and edit trips, then open them from the trip list.
+- Start with a destination you know, or browse by trip type and region. Destination ideas include photos and points of interest, and you can save a shortlist in your browser.
 - Add drive and flight legs, enter flight information, and move whole legs with their stops and activities.
 - Add intermediate stops and edit the destination as a stop. Select a stop to zoom in when it has coordinates.
 - Plan activities on different dates at the same stop, with local times, duration, notes, costs and reservations.
 - Add trip costs and a budget target. Activity costs are included automatically, and totals are shown per currency.
 - Search for origins, destinations, stops and activity venues, or enter your own names. Selecting a route place fills in its map coordinates. Activity suggestions favor the stop’s area when its coordinates are available.
 
-Place suggestions use the public [Photon](https://github.com/komoot/photon) service with [OpenStreetMap data](https://www.openstreetmap.org/copyright). No API key or backend is required for occasional personal use. The browser sends the search text and, for activity searches, the selected stop’s coordinates when available. Saved trip places and activities at the current stop can supply suggestions when online search has no results or is unavailable. Manual entry is always available. Each stop also has a Google Maps link to browse nearby things to do and see ratings.
+Place suggestions use the public [Photon](https://github.com/komoot/photon) service with [OpenStreetMap data](https://www.openstreetmap.org/copyright). No API key or backend is required for occasional personal use. The browser sends the search text and, for activity searches, the selected stop’s coordinates when available. Saved trip places and activities at the current stop can supply suggestions when online search has no results or is unavailable. Manual entry is always available. At a mapped stop, browse kid-friendly places, outdoor attractions and food using category filters on the same Photon service. The browser sends the stop’s coordinates when you choose a category. Results can prefill an activity, and a Google Maps link is available for more details and ratings.
 
 Airport codes for scheduled-service airports come from the bundled public-domain [OurAirports data](https://ourairports.com/data/). To refresh the index, download the current `airports.csv` and run `python3 scripts/update-airport-index.py /path/to/airports.csv`. The current snapshot is from [December 9, 2026](https://github.com/davidmegginson/ourairports-data/commit/f40eed21eb19af61b02a06d3b210300ab044ace8).
 
-The route map connects points with straight lines. OpenStreetMap tiles load online under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The itinerary and plotted points remain usable if tiles fail. The default tile endpoint lives in `trip-map.constants.ts`. The hero photo is [Jackson Lake Lodge, U.S. National Park Service](https://npgallery.nps.gov/AssetDetail/8ea61956-b47f-4413-98fd-32baf1978433), public domain.
+The route map connects points with straight lines. Selecting a stop or editing a leg zooms to its local map and connects that stop to any activities with pinned coordinates. Fit route returns to the full trip. OpenStreetMap tiles load online under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The itinerary and plotted points remain usable if tiles fail. The default tile endpoint lives in `trip-map.constants.ts`. The hero photo is [Jackson Lake Lodge, U.S. National Park Service](https://npgallery.nps.gov/AssetDetail/8ea61956-b47f-4413-98fd-32baf1978433), public domain.
 
 ## Project structure
 

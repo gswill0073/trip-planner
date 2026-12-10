@@ -40,6 +40,16 @@
   margin: 10px 0 24px;
   font-size: clamp(0.95rem, 1.6vw, 1.08rem);
 }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.hero .secondary {
+  background: #15271ee3;
+  color: #f5fbf4;
+  border-color: #c7e9bb80;
+}
 .hero .primary {
   background: #c7e9bb;
   color: #17301e;
