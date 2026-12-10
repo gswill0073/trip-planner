@@ -56,6 +56,8 @@
     <div class="planner-layout">
       <app-trip-map
         class="map"
+        #mapRegion
+        tabindex="-1"
         [legs]="trip.legs"
         [selectedId]="selectionId()"
         (stopSelected)="selectStop($event, true)"
@@ -65,7 +67,7 @@
           [legs]="trip.legs"
           [selectedId]="selectionId()"
           (legAdded)="editor.set({ kind: 'leg' })"
-          (legEdited)="editor.set({ kind: 'leg', leg: $event })"
+          (legEdited)="editLeg($event)"
           (legRemoved)="deletion.set({ kind: 'leg', leg: $event })"
           (legMoved)="moveLeg($event)"
           (stopAdded)="editor.set({ kind: 'stop', legId: $event })"
@@ -77,6 +79,7 @@
         <app-stop-detail
           [stop]="selected?.stop"
           [isDestination]="selected?.isDestination ?? false"
+          (mapRequested)="selected && viewLocalMap(selected.stop.id)"
           (edited)="
             selected && editor.set({ kind: 'stop', legId: selected.legId, stop: selected.stop })
           "
@@ -84,7 +87,13 @@
             selected && deletion.set({ kind: 'stop', legId: selected.legId, stop: selected.stop })
           "
           (activityAdded)="
-            selected && editor.set({ kind: 'activity', legId: selected.legId, stop: selected.stop })
+            selected &&
+              editor.set({
+                kind: 'activity',
+                legId: selected.legId,
+                stop: selected.stop,
+                venue: $event,
+              })
           "
           (activityEdited)="
             selected &&
@@ -138,6 +147,7 @@
           <app-activity-form
             [stop]="editor.stop"
             [activity]="editor.activity"
+            [venue]="editor.venue"
             [defaultCurrency]="trip.budgetTarget?.currency ?? 'USD'"
             (saved)="saveActivity($event)"
             (cancelled)="this.editor.set(null)"

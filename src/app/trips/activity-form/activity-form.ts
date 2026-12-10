@@ -1,7 +1,7 @@
 import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { CURRENCIES } from '../data/trip.constants';
-import type { Activity, ActivityDetails, Stop } from '../data/trip.models';
+import type { Activity, ActivityDetails, ActivityVenue, Stop } from '../data/trip.models';
 import { validWebUrl } from '../data/trip-utils';
 import { DialogFrame } from '../dialog-frame/dialog-frame';
 import { PlaceAutocomplete } from '../place-search/place-autocomplete';
@@ -16,6 +16,7 @@ import { isAllowedAmount } from '../trip-budget/trip-budget-data';
 })
 export class ActivityForm {
   readonly activity = input<Activity>();
+  readonly venue = input<ActivityVenue>();
   readonly stop = input.required<Stop>();
   readonly defaultCurrency = input('USD');
   readonly saved = output<ActivityDetails>();
@@ -24,9 +25,11 @@ export class ActivityForm {
   protected readonly error = signal('');
   protected readonly draft = linkedSignal<ActivityDetails>(() => {
     const activity = this.activity();
+    const venue = this.venue();
     return {
-      name: activity?.name ?? '',
-      location: activity?.location ?? '',
+      name: activity?.name ?? venue?.name ?? '',
+      location: activity?.location ?? venue?.location.slice(0, 150) ?? '',
+      coordinates: activity?.coordinates ?? venue?.coordinates ?? null,
       date:
         activity?.date ??
         (this.stop().arrivalDate === this.stop().departureDate ? this.stop().arrivalDate : ''),
@@ -43,7 +46,12 @@ export class ActivityForm {
   protected readonly savedActivities = computed(() =>
     this.stop()
       .activities.filter((activity) => activity.id !== this.activity()?.id)
-      .map(({ name, location }) => ({ name, location, timeZone: '', coordinates: null })),
+      .map(({ name, location, coordinates }) => ({
+        name,
+        location,
+        timeZone: '',
+        coordinates: coordinates ?? null,
+      })),
   );
   private autofilledLocation: string | null = null;
 
@@ -52,7 +60,7 @@ export class ActivityForm {
     const nameChanged = name.trim().toLowerCase() !== draft.name.trim().toLowerCase();
     if (nameChanged && this.autofilledLocation === draft.location) {
       this.autofilledLocation = null;
-      this.draft.set({ ...draft, name, location: '' });
+      this.draft.set({ ...draft, name, location: '', coordinates: null });
       return;
     }
     this.update('name', name);
@@ -61,12 +69,17 @@ export class ActivityForm {
   protected selectActivity(place: PlaceSuggestion): void {
     const location = place.location.slice(0, 150);
     this.autofilledLocation = location;
-    this.draft.update((draft) => ({ ...draft, name: place.name, location }));
+    this.draft.update((draft) => ({
+      ...draft,
+      name: place.name,
+      location,
+      coordinates: place.coordinates,
+    }));
   }
 
   protected changeLocation(location: string): void {
     this.autofilledLocation = null;
-    this.update('location', location);
+    this.draft.update((draft) => ({ ...draft, location, coordinates: null }));
   }
 
   protected update<K extends keyof ActivityDetails>(field: K, value: ActivityDetails[K]): void {

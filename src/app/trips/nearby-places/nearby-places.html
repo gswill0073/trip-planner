@@ -1,0 +1,59 @@
+<section class="nearby" aria-labelledby="nearby-title">
+  <h3 id="nearby-title">Explore nearby</h3>
+  @if (stop().place.coordinates) {
+    <div class="categories" role="group" aria-label="Nearby places by category">
+      @for (option of categories; track option.label) {
+        <button
+          class="button secondary"
+          type="button"
+          [attr.aria-pressed]="category() === option"
+          (click)="category() === option && nearby.error() ? nearby.reload() : category.set(option)"
+        >
+          {{ option.label }}
+        </button>
+      }
+    </div>
+    @if (nearby.isLoading()) {
+      <p class="nearby-note" role="status">Looking for places near {{ stop().place.name }}…</p>
+    } @else if (nearby.error()) {
+      <p class="nearby-note" role="status">
+        Nearby search is unavailable. Try again or open the category in Google Maps.
+      </p>
+    } @else if (nearby.hasValue()) {
+      <ul class="results">
+        @for (result of nearby.value(); track result.id) {
+          <li>
+            <div>
+              <strong>{{ result.place.name }}</strong>
+              <span class="nearby-note"
+                >{{ result.kind }} · {{ result.miles | number: '1.0-1' }} mi away</span
+              >
+              @if (result.place.location) {
+                <span class="nearby-note">{{ result.place.location }}</span>
+              }
+            </div>
+            <button
+              class="button secondary"
+              type="button"
+              [attr.aria-label]="'Add ' + result.place.name + ' as an activity'"
+              (click)="activitySelected.emit(result.place)"
+            >
+              <i class="icon icon-plus" aria-hidden="true"></i> Add
+            </button>
+          </li>
+        } @empty {
+          <li>No places found in this category. Try another category or Google Maps.</li>
+        }
+      </ul>
+      <p class="nearby-note">
+        Places and straight-line distances from
+        <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data.
+      </p>
+    }
+  } @else {
+    <p class="nearby-note">Set a map pin for this stop to see nearby places here.</p>
+  }
+  <a class="maps-link" [href]="googleMapsUrl()" target="_blank" rel="noopener noreferrer">
+    Explore on Google Maps <i class="icon icon-arrow-up-right" aria-hidden="true"></i>
+  </a>
+</section>

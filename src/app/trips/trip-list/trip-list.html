@@ -4,9 +4,14 @@
     <div class="hero-content">
       <h1 id="dashboard-heading">My trips</h1>
       <p>Plan the route, find your stops, and keep the details of each day in one place.</p>
-      <button class="button primary" type="button" (click)="creating.set(true)">
-        <i class="icon icon-plus" aria-hidden="true"></i> New trip
-      </button>
+      <div class="hero-actions">
+        <a class="button primary" routerLink="/explore">
+          <i class="icon icon-compass" aria-hidden="true"></i> Explore trip ideas
+        </a>
+        <button class="button secondary" type="button" (click)="creating.set(true)">
+          <i class="icon icon-plus" aria-hidden="true"></i> Start with a destination
+        </button>
+      </div>
     </div>
     <span class="hero-caption"
       ><i class="icon icon-map-pin" aria-hidden="true"></i> Grand Teton National Park</span

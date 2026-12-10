@@ -1,0 +1,109 @@
+.explore {
+  max-width: 1180px;
+  margin: auto;
+  padding: clamp(20px, 4vw, 52px) clamp(16px, 4vw, 48px) 48px;
+}
+
+.back-link,
+.photo-credits {
+  color: var(--brand-dark);
+  font-size: 0.85rem;
+}
+
+.explore-heading,
+.choices,
+.card-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  align-items: center;
+}
+
+.explore-heading {
+  justify-content: space-between;
+  margin: 18px 0 22px;
+}
+
+h1 {
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  letter-spacing: -0.055em;
+}
+
+h2 {
+  margin: 22px 0 12px;
+  font-size: 1.3rem;
+}
+
+.choices .choice {
+  min-height: 44px;
+}
+
+.regions {
+  margin-top: 12px;
+}
+
+button[aria-pressed='true'] {
+  background: var(--brand-soft);
+  border-color: var(--brand);
+  color: var(--brand-dark);
+}
+
+.destination-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 390px), 1fr));
+  gap: 16px;
+}
+
+.destination {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.destination img {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 5 / 3;
+  object-fit: cover;
+  background: var(--surface-muted);
+}
+
+.destination-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding: 16px;
+}
+
+.region-label {
+  color: var(--muted);
+  font-size: 0.8rem;
+  margin: 0 0 4px;
+}
+
+.destination h3 {
+  font-size: 1.3rem;
+}
+
+.destination ul {
+  display: grid;
+  gap: 4px;
+  padding: 0;
+  margin: 10px 0 18px;
+  list-style: none;
+  font-size: 0.9rem;
+}
+
+.destination li i {
+  color: var(--brand-dark);
+}
+
+.card-actions {
+  margin-top: auto;
+}
+
+.photo-credits {
+  display: inline-block;
+  margin-top: 18px;
+}

@@ -7,6 +7,7 @@ import {
   ElementRef,
   inject,
   input,
+  linkedSignal,
   output,
   signal,
   untracked,
@@ -15,7 +16,8 @@ import {
 import { divIcon, layerGroup, map, marker, polyline, tileLayer } from 'leaflet';
 import type { LatLngTuple, Map as LeafletMap } from 'leaflet';
 import type { Leg } from '../data/trip.models';
-import { mapLegs, visiblePoints } from './trip-map-data';
+import { legStops } from '../data/trip-utils';
+import { mapLegs, toLatLng, visiblePoints } from './trip-map-data';
 import {
   DEFAULT_CENTER,
   DEFAULT_ZOOM,
@@ -44,6 +46,31 @@ export class TripMap {
   private readonly ready = signal<LeafletMap | null>(null);
   private readonly routeLayers = layerGroup();
   private readonly markerLayers = layerGroup();
+  private readonly activityLayers = layerGroup();
+  private readonly routeOverview = linkedSignal({
+    source: this.selectedId,
+    computation: () => false,
+  });
+  protected readonly localStop = computed(
+    () => {
+      const id = this.selectedId();
+      if (!id || this.routeOverview()) return null;
+      const stop = this.legs()
+        .flatMap(legStops)
+        .find((item) => item.id === id);
+      if (!stop?.place.coordinates) return null;
+      return {
+        name: stop.place.name,
+        coordinates: toLatLng(stop.place.coordinates),
+        activities: stop.activities.flatMap((activity) =>
+          activity.coordinates
+            ? [{ name: activity.name, coordinates: toLatLng(activity.coordinates) }]
+            : [],
+        ),
+      };
+    },
+    { equal: (previous, next) => JSON.stringify(previous) === JSON.stringify(next) },
+  );
   // Trip activities and prices can change while the displayed route stays the same.
   private readonly route = computed(() => mapLegs(this.legs()), {
     equal: (previous, next) => JSON.stringify(previous) === JSON.stringify(next),
@@ -54,8 +81,10 @@ export class TripMap {
     effect(() => {
       const currentMap = this.ready();
       const legs = this.route();
+      const local = this.localStop();
       if (!currentMap) return;
       this.routeLayers.clearLayers();
+      if (local) return;
       for (const leg of legs) {
         for (const segment of leg.segments)
           polyline(segment, ROUTE_STYLE[leg.mode]).addTo(this.routeLayers);
@@ -64,6 +93,7 @@ export class TripMap {
     effect(() => {
       const currentMap = this.ready();
       const selected = this.selectedId();
+      const local = this.localStop();
       const legs = this.route();
       if (!currentMap) return;
       const host = currentMap.getContainer();
@@ -71,34 +101,53 @@ export class TripMap {
       const focusedStop = host.contains(focused) ? focused?.getAttribute('data-stop-id') : null;
       this.markerLayers.clearLayers();
       for (const point of visiblePoints(legs, selected)) {
+        if (local && point.stopId !== selected) continue;
         const element = this.drawMarker(point, point.stopId === selected);
         if (focusedStop && point.stopId === focusedStop) element?.focus({ preventScroll: true });
       }
     });
     effect(() => {
       const currentMap = this.ready();
-      const selected = this.selectedId();
-      const route = this.route();
-      if (currentMap)
-        untracked(() =>
-          this.frameSelection(
-            currentMap,
-            selected,
-            route.flatMap((leg) => leg.points),
-          ),
-        );
+      const local = this.localStop();
+      this.route();
+      this.routeOverview();
+      if (!currentMap) return;
+      this.activityLayers.clearLayers();
+      if (local) {
+        for (const activity of local.activities) {
+          polyline([local.coordinates, activity.coordinates], {
+            className: 'activity-spoke',
+            weight: 2,
+            dashArray: '4 5',
+            interactive: false,
+          }).addTo(this.activityLayers);
+          const label = currentMap.getContainer().ownerDocument.createElement('span');
+          label.textContent = activity.name;
+          const pin = marker(activity.coordinates, {
+            title: activity.name,
+            alt: activity.name,
+            icon: divIcon({
+              className: 'waypoint-marker activity-marker',
+              html: '•',
+              iconSize: [22, 22],
+            }),
+          }).addTo(this.activityLayers);
+          pin.getElement()?.setAttribute('aria-label', activity.name);
+          pin.bindPopup(label);
+        }
+      }
+      untracked(() => this.frameSelection(currentMap));
     });
   }
 
-  focusStop(id: string): void {
+  focusStop(): void {
+    this.routeOverview.set(false);
     const currentMap = this.ready();
-    const point = this.route()
-      .flatMap((leg) => leg.points)
-      .find((point) => point.stopId === id);
-    if (currentMap && point) currentMap.setView(point.coordinates, STOP_ZOOM, { animate: false });
+    if (currentMap && this.localStop()) this.frameSelection(currentMap);
   }
 
   protected showRoute(): void {
+    this.routeOverview.set(true);
     const currentMap = this.ready();
     if (currentMap) this.fitPoints(currentMap);
   }
@@ -107,12 +156,9 @@ export class TripMap {
     const element = this.mapHost().nativeElement;
     const currentMap = map(element, { zoomControl: true, scrollWheelZoom: false });
     currentMap.attributionControl.setPrefix(false);
-    this.frameSelection(
-      currentMap,
-      this.selectedId(),
-      this.route().flatMap((leg) => leg.points),
-    );
+    this.frameSelection(currentMap);
     this.routeLayers.addTo(currentMap);
+    this.activityLayers.addTo(currentMap);
     this.markerLayers.addTo(currentMap);
 
     let loadedTiles = 0;
@@ -171,21 +217,31 @@ export class TripMap {
     return element;
   }
 
-  private frameSelection(
-    currentMap: LeafletMap,
-    selectedId: string | null,
-    points: MapPoint[],
-  ): void {
-    if (selectedId) {
-      const point = points.find((item) => item.stopId === selectedId);
-      if (point) {
-        currentMap.setView(point.coordinates, STOP_ZOOM, { animate: false });
-        return;
-      }
+  private frameSelection(currentMap: LeafletMap): void {
+    const local = this.localStop();
+    if (local?.activities.length) {
+      currentMap.fitBounds(
+        [local.coordinates, ...local.activities.map(({ coordinates }) => coordinates)],
+        {
+          padding: [32, 38],
+          maxZoom: 14,
+          animate: false,
+        },
+      );
+      return;
+    }
+    if (local) {
+      currentMap.setView(local.coordinates, STOP_ZOOM, { animate: false });
+      return;
     }
     const [leg] = this.legs();
     const arrival =
-      this.legs().length === 1 && leg.mode === 'flight' ? leg.destination.place.coordinates : null;
+      !this.routeOverview() &&
+      !this.selectedId() &&
+      this.legs().length === 1 &&
+      leg.mode === 'flight'
+        ? leg.destination.place.coordinates
+        : null;
     if (arrival) {
       currentMap.setView([arrival.latitude, arrival.longitude], STOP_ZOOM, { animate: false });
     } else {

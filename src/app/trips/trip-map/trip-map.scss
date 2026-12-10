@@ -54,6 +54,9 @@
 .map-footer .flight-line {
   border-top: 3px dashed var(--map-flight);
 }
+.map-footer .activity-line {
+  border-top: 2px dashed var(--map-flight);
+}
 .map-purpose {
   margin-left: auto;
 }

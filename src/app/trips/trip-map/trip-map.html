@@ -1,6 +1,6 @@
 <section class="panel map-card" aria-labelledby="route-map-title">
   <div class="map-heading">
-    <h2 id="route-map-title">Route map</h2>
+    <h2 id="route-map-title">{{ localStop()?.name ?? 'Route map' }}</h2>
     <button
       type="button"
       class="button secondary"
@@ -21,8 +21,17 @@
     }
   </div>
   <div class="map-footer">
-    <span><i class="drive-line" aria-hidden="true"></i> Drive</span>
-    <span><i class="flight-line" aria-hidden="true"></i> Flight</span>
-    <span class="map-purpose">Straight lines between mapped points</span>
+    @if (localStop(); as stop) {
+      @if (stop.activities.length) {
+        <span><i class="activity-line" aria-hidden="true"></i> Activities from this stop</span>
+        <span class="map-purpose">Straight lines between mapped points</span>
+      } @else {
+        <span>Activities with map pins will appear here.</span>
+      }
+    } @else {
+      <span><i class="drive-line" aria-hidden="true"></i> Drive</span>
+      <span><i class="flight-line" aria-hidden="true"></i> Flight</span>
+      <span class="map-purpose">Straight lines between mapped points</span>
+    }
   </div>
 </section>

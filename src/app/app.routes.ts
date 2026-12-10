@@ -7,6 +7,11 @@ export const routes: Routes = [
     loadComponent: () => import('./trips/trip-list/trip-list').then((m) => m.TripList),
   },
   {
+    path: 'explore',
+    title: 'Explore trip ideas · Waypoint',
+    loadComponent: () => import('./trips/trip-explore/trip-explore').then((m) => m.TripExplore),
+  },
+  {
     path: 'trips/:id',
     title: 'Trip planner · Waypoint',
     loadComponent: () =>

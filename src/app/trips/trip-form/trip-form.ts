@@ -1,8 +1,8 @@
 import { Component, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EMPTY_PLACE_DRAFT, TRAVEL_OPTIONS } from '../data/trip.constants';
-import type { TravelMode, Trip, TripFormResult } from '../data/trip.models';
-import { readOptionalPlace, readPlace } from '../data/trip-utils';
+import type { Place, TravelMode, Trip, TripFormResult } from '../data/trip.models';
+import { placeDraft, readOptionalPlace, readPlace } from '../data/trip-utils';
 import { DialogFrame } from '../dialog-frame/dialog-frame';
 import { PlaceInput } from '../place-input/place-input';
 
@@ -14,17 +14,23 @@ import { PlaceInput } from '../place-input/place-input';
 })
 export class TripForm {
   readonly trip = input<Trip>();
+  readonly suggestedDestination = input<Place>();
+  readonly suggestedMode = input<TravelMode>('drive');
   readonly saved = output<TripFormResult>();
   readonly cancelled = output<void>();
   protected readonly modes = TRAVEL_OPTIONS;
 
-  protected readonly title = linkedSignal(() => this.trip()?.title ?? '');
+  protected readonly title = linkedSignal(
+    () => this.trip()?.title ?? this.suggestedDestination()?.name ?? '',
+  );
   protected readonly startDate = linkedSignal(() => this.trip()?.startDate ?? '');
   protected readonly endDate = linkedSignal(() => this.trip()?.endDate ?? '');
   protected readonly notes = linkedSignal(() => this.trip()?.notes ?? '');
-  protected readonly mode = signal<TravelMode>('drive');
+  protected readonly mode = linkedSignal(() => this.suggestedMode());
   protected readonly origin = signal({ ...EMPTY_PLACE_DRAFT });
-  protected readonly destination = signal({ ...EMPTY_PLACE_DRAFT });
+  protected readonly destination = linkedSignal(() =>
+    placeDraft(this.suggestedDestination() ?? null),
+  );
   protected readonly error = signal('');
 
   protected save(): void {

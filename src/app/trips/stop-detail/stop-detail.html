@@ -51,15 +51,18 @@
         }
       </div>
     </div>
+    @if (stop.place.coordinates) {
+      <button class="button secondary" type="button" (click)="mapRequested.emit()">
+        <i class="icon icon-map-pin" aria-hidden="true"></i> View local map
+      </button>
+    }
+    <app-nearby-places [stop]="stop" (activitySelected)="activityAdded.emit($event)" />
     <div class="activity-heading">
       <h3>Activities</h3>
-      <button class="button primary" type="button" (click)="activityAdded.emit()">
+      <button class="button primary" type="button" (click)="activityAdded.emit(undefined)">
         <i class="icon icon-plus" aria-hidden="true"></i> Add activity
       </button>
     </div>
-    <a class="explore-link" [href]="exploreUrl()" target="_blank" rel="noopener noreferrer">
-      Explore nearby on Google Maps <i class="icon icon-arrow-up-right" aria-hidden="true"></i>
-    </a>
     @if (activities().length === 0) {
       <p class="empty">No activities planned for this stop yet.</p>
     } @else {

@@ -38,6 +38,7 @@ tetonStop.activities = [
     id: 'sample-jenny-lake',
     name: 'Jenny Lake shoreline walk',
     location: 'Jenny Lake Visitor Center',
+    coordinates: { latitude: 43.7526, longitude: -110.7204 },
     date: '2027-06-13',
     startTime: '09:00',
     durationMinutes: 90,
