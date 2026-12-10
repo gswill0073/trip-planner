@@ -1,0 +1,54 @@
+.hiking {
+  max-width: 900px;
+  margin: auto;
+  padding: clamp(20px, 5vw, 52px) clamp(16px, 4vw, 48px);
+}
+
+header {
+  margin-block: 24px 18px;
+
+  p {
+    color: var(--muted);
+    margin: 0;
+  }
+}
+
+h1 {
+  font-size: clamp(2.25rem, 6vw, 3.5rem);
+  letter-spacing: -0.05em;
+}
+
+.status {
+  margin-block: 14px;
+}
+
+.trails {
+  display: grid;
+  gap: 16px;
+  margin-block: 20px;
+}
+
+.trail {
+  padding: clamp(16px, 4vw, 26px);
+}
+
+.actions,
+.sources {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 16px;
+}
+
+.meta,
+.sources {
+  font-size: 0.875rem;
+}
+
+.meta {
+  color: var(--muted);
+}
+
+a {
+  color: var(--brand-dark);
+}

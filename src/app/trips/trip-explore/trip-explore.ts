@@ -2,6 +2,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { TripStore } from '../data/trip-store';
 import type { TripFormResult, TravelMode } from '../data/trip.models';
+import { GRAND_TETON_HIKING } from '../hiking/hike';
 import { TripForm } from '../trip-form/trip-form';
 import {
   TRIP_TYPES,
@@ -35,6 +36,7 @@ function readShortlist(): Set<string> {
 export class TripExplore {
   private readonly store = inject(TripStore);
   private readonly router = inject(Router);
+  protected readonly hikingPath = GRAND_TETON_HIKING;
   protected readonly tripTypes = TRIP_TYPES;
   protected readonly selectedType = signal<TripType>(TRIP_TYPES[0]);
   protected readonly selectedRegion = signal<DestinationRegion>(TRIP_TYPES[0].regions[0]);

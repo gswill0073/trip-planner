@@ -58,7 +58,7 @@
       @let idea = entry.idea;
       <article class="panel destination">
         <img
-          [src]="'destinations/' + idea.id + '.webp'"
+          [src]="idea.id === 'grand-teton' ? 'tetons.webp' : 'destinations/' + idea.id + '.webp'"
           alt=""
           width="800"
           height="480"
@@ -73,6 +73,11 @@
             }
           </ul>
           <div class="card-actions">
+            @if (idea.id === 'grand-teton') {
+              <a class="button secondary" [routerLink]="hikingPath">
+                <i class="icon icon-mountain" aria-hidden="true"></i> Hiking
+              </a>
+            }
             <button
               class="button primary"
               type="button"

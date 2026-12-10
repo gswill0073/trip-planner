@@ -18,6 +18,7 @@ export interface Activity {
   name: string;
   location: string;
   coordinates?: Coordinates | null;
+  hike?: { catalogId: string; sourceUrl: string };
   date: string;
   startTime: string;
   durationMinutes: number | null;

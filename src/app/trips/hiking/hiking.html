@@ -1,0 +1,95 @@
+<main class="hiking">
+  <a routerLink="/explore"
+    ><i class="icon icon-arrow-left" aria-hidden="true"></i> Explore trip ideas</a
+  >
+  <header>
+    <p>Grand Teton National Park</p>
+    <h1>Hiking</h1>
+  </header>
+
+  @if (loaded()) {
+    <div class="actions">
+      <button
+        class="button primary"
+        type="button"
+        [disabled]="checking() || running() || cooldown() || loading()"
+        (click)="findMore()"
+      >
+        <i class="icon icon-search" aria-hidden="true"></i> Find more trails
+      </button>
+    </div>
+  }
+
+  <div class="status" aria-live="polite">
+    @if (checking()) {
+      <p>Starting trail check…</p>
+    } @else if (job(); as current) {
+      <p>{{ current.message }}</p>
+      @if (!running() && cooldown()) {
+        <p class="meta">Next trail check after {{ current.retryAt | date: 'shortTime' }}.</p>
+      }
+    } @else if (loading()) {
+      <p>Loading the shared trail catalog…</p>
+    } @else if (loaded() && !problem()) {
+      <p>
+        No trails have been published yet. Find more trails to check the National Park Service feed.
+      </p>
+    }
+  </div>
+
+  @if (problem()) {
+    <p class="notice error" role="alert">{{ problem() }}</p>
+    <button class="button secondary" type="button" [disabled]="loading()" (click)="refresh()">
+      Refresh catalog
+    </button>
+  }
+  @if (saved(); as result) {
+    <p class="notice" role="status">
+      {{ result.hike.name }} added to
+      <a [routerLink]="['/trips', result.tripId]">{{ result.tripTitle }}</a>.
+    </p>
+  }
+
+  <div class="trails">
+    @for (hike of hikes(); track hike.id) {
+      <article [id]="hike.id" class="panel trail">
+        <h2>{{ hike.name }}</h2>
+        <p>{{ hike.miles }} mi loop · {{ hike.trailhead }}</p>
+        <div class="actions">
+          <button
+            class="button secondary"
+            type="button"
+            [attr.aria-expanded]="mapId() === hike.id"
+            [attr.aria-label]="
+              (mapId() === hike.id ? 'Hide route for ' : 'View route for ') + hike.name
+            "
+            (click)="mapId.set(mapId() === hike.id ? '' : hike.id)"
+          >
+            {{ mapId() === hike.id ? 'Hide route' : 'View route' }}
+          </button>
+          <button class="button primary" type="button" (click)="adding.set(hike)">
+            Add to a trip
+          </button>
+        </div>
+        @if (mapId() === hike.id) {
+          <app-hike-map [hike]="hike" />
+        }
+        <p class="meta">Route checked {{ hike.lastChecked | date: 'mediumDate' : 'UTC' }}</p>
+        <div class="sources">
+          <a [href]="hike.sourceUrl" target="_blank" rel="noopener noreferrer">NPS hike details</a>
+          <a [href]="hike.geometrySourceUrl" target="_blank" rel="noopener noreferrer"
+            >NPS trail data</a
+          >
+        </div>
+      </article>
+    }
+  </div>
+</main>
+
+@if (adding(); as hike) {
+  <app-add-hike
+    [hike]="hike"
+    (cancelled)="adding.set(null)"
+    (added)="saved.set({ hike, tripId: $event.id, tripTitle: $event.title }); adding.set(null)"
+  />
+}

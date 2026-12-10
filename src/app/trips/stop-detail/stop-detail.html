@@ -56,6 +56,11 @@
         <i class="icon icon-map-pin" aria-hidden="true"></i> View local map
       </button>
     }
+    @if (isGrandTeton()) {
+      <a class="button secondary" [routerLink]="hikingPath">
+        <i class="icon icon-mountain" aria-hidden="true"></i> Hiking
+      </a>
+    }
     <app-nearby-places [stop]="stop" (activitySelected)="activityAdded.emit($event)" />
     <div class="activity-heading">
       <h3>Activities</h3>
@@ -90,6 +95,15 @@
               }
               @if (activity.notes) {
                 <p class="multiline">{{ activity.notes }}</p>
+              }
+              @if (activity.hike; as hike) {
+                @if (validWebUrl(hike.sourceUrl)) {
+                  <p>
+                    <a [href]="hike.sourceUrl" target="_blank" rel="noopener noreferrer"
+                      >NPS hike details</a
+                    >
+                  </p>
+                }
               }
               @if (activity.reservationDetails) {
                 <p class="multiline">
