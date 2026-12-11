@@ -114,6 +114,10 @@ export class TripWorkspace {
 
   protected viewLocalMap(id: string): void {
     this.selectStop(id);
+    this.focusMap();
+  }
+
+  protected focusMap(): void {
     this.mapRegion()?.nativeElement.focus();
   }
 

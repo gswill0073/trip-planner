@@ -38,12 +38,11 @@
         }
       </div>
       <div class="trip-actions">
-        <button
-          class="button secondary itinerary-jump"
-          type="button"
-          (click)="itinerarySection.focus()"
-        >
-          <i class="icon icon-list" aria-hidden="true"></i> Jump to itinerary
+        <button class="button secondary map-jump" type="button" (click)="focusMap()">
+          <i class="icon icon-map" aria-hidden="true"></i> Map
+        </button>
+        <button class="button secondary" type="button" (click)="budgetRegion.focus()">
+          <i class="icon icon-wallet" aria-hidden="true"></i> Budget
         </button>
         <button class="button secondary" type="button" (click)="editor.set({ kind: 'trip' })">
           <i class="icon icon-pencil" aria-hidden="true"></i> Edit trip
@@ -51,18 +50,8 @@
       </div>
     </div>
 
-    <app-trip-budget class="workspace-budget" [trip]="trip" />
-
     <div class="planner-layout">
-      <app-trip-map
-        class="map"
-        #mapRegion
-        tabindex="-1"
-        [legs]="trip.legs"
-        [selectedId]="selectionId()"
-        (stopSelected)="selectStop($event, true)"
-      />
-      <div class="itinerary" #itinerarySection tabindex="-1">
+      <div class="itinerary">
         <app-itinerary
           [legs]="trip.legs"
           [selectedId]="selectionId()"
@@ -74,46 +63,59 @@
           (stopSelected)="selectStop($event, true)"
         />
       </div>
-      <div class="stop" #detail tabindex="-1" role="region" aria-labelledby="stop-detail-title">
-        @let selected = selection();
-        <app-stop-detail
-          [stop]="selected?.stop"
-          [isDestination]="selected?.isDestination ?? false"
-          (mapRequested)="selected && viewLocalMap(selected.stop.id)"
-          (edited)="
-            selected && editor.set({ kind: 'stop', legId: selected.legId, stop: selected.stop })
-          "
-          (removed)="
-            selected && deletion.set({ kind: 'stop', legId: selected.legId, stop: selected.stop })
-          "
-          (activityAdded)="
-            selected &&
-              editor.set({
-                kind: 'activity',
-                legId: selected.legId,
-                stop: selected.stop,
-                venue: $event,
-              })
-          "
-          (activityEdited)="
-            selected &&
-              editor.set({
-                kind: 'activity',
-                legId: selected.legId,
-                stop: selected.stop,
-                activity: $event,
-              })
-          "
-          (activityRemoved)="
-            selected &&
-              deletion.set({
-                kind: 'activity',
-                legId: selected.legId,
-                stopId: selected.stop.id,
-                activity: $event,
-              })
-          "
+      <div class="route-column">
+        <app-trip-map
+          class="map"
+          #mapRegion
+          tabindex="-1"
+          [legs]="trip.legs"
+          [selectedId]="selectionId()"
+          (stopSelected)="selectStop($event, true)"
         />
+        <div class="stop" #detail tabindex="-1" role="region" aria-labelledby="stop-detail-title">
+          @let selected = selection();
+          <app-stop-detail
+            [stop]="selected?.stop"
+            [isDestination]="selected?.isDestination ?? false"
+            (mapRequested)="selected && viewLocalMap(selected.stop.id)"
+            (edited)="
+              selected && editor.set({ kind: 'stop', legId: selected.legId, stop: selected.stop })
+            "
+            (removed)="
+              selected && deletion.set({ kind: 'stop', legId: selected.legId, stop: selected.stop })
+            "
+            (activityAdded)="
+              selected &&
+                editor.set({
+                  kind: 'activity',
+                  legId: selected.legId,
+                  stop: selected.stop,
+                  venue: $event,
+                })
+            "
+            (activityEdited)="
+              selected &&
+                editor.set({
+                  kind: 'activity',
+                  legId: selected.legId,
+                  stop: selected.stop,
+                  activity: $event,
+                })
+            "
+            (activityRemoved)="
+              selected &&
+                deletion.set({
+                  kind: 'activity',
+                  legId: selected.legId,
+                  stopId: selected.stop.id,
+                  activity: $event,
+                })
+            "
+          />
+        </div>
+        <div class="budget" #budgetRegion tabindex="-1">
+          <app-trip-budget [trip]="trip" />
+        </div>
       </div>
     </div>
 
