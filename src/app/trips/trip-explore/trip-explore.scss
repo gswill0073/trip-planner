@@ -44,7 +44,7 @@ h2 {
 
 button[aria-pressed='true'] {
   background: var(--brand-soft);
-  border-color: var(--brand);
+  border-color: var(--brand-outline);
   color: var(--brand-dark);
 }
 

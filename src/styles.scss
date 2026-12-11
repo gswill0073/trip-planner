@@ -34,7 +34,7 @@ summary:focus-visible,
 input:focus-visible,
 textarea:focus-visible,
 select:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--brand-outline);
   outline-offset: 3px;
 }
 h1,
@@ -135,7 +135,7 @@ p {
   color: var(--brand-dark);
 }
 .button.explore-place:hover {
-  border-color: var(--brand);
+  border-color: var(--brand-outline);
 }
 .explore-place .icon:last-child {
   margin-inline-start: auto;
@@ -262,7 +262,7 @@ p {
   box-shadow: var(--marker-shadow);
 }
 .waypoint-marker.selected {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--brand-outline);
   outline-offset: 2px;
 }
 .waypoint-marker.activity-marker {
@@ -276,7 +276,7 @@ p {
   border-color: var(--map-flight);
 }
 .leaflet-marker-icon:focus-visible {
-  outline: 3px solid var(--brand);
+  outline: 3px solid var(--brand-outline);
   outline-offset: 3px;
 }
 

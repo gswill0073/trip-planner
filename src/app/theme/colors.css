@@ -13,6 +13,7 @@
   --brand-dark: #ffdcc7;
   --brand-ink: #392219;
   --brand-soft: #46334f;
+  --brand-outline: var(--brand);
 
   --header-background: linear-gradient(105deg, #392f3b, var(--surface) 52%, #3a344d);
   --header-border: linear-gradient(90deg, var(--brand), var(--map-drive), var(--map-flight));
@@ -36,6 +37,7 @@
   --dialog-backdrop: #120c1b90;
   --marker-shadow: 0 2px 7px #0007;
 
+  /* Keep text legible over the hero photo in both modes. */
   --hero-ground: #352b3d;
   --hero-border: #c7b8ff45;
   --hero-text: #fcf4f8;
@@ -51,48 +53,34 @@
 
 :root[data-theme='light'] {
   color-scheme: light;
-  --canvas: #f3f6f2;
-  --surface: #fff;
-  --surface-muted: #f5f8f4;
-  --raised: #eef4ee;
-  --line: #d8e3da;
-  --ink: #142820;
-  --muted: #50685b;
+  --canvas: #fff7f1;
+  --surface: #fffcfa;
+  --surface-muted: #f4eaf5;
+  --raised: #ebdeee;
+  --line: #d9c8dc;
+  --ink: #39283e;
+  --muted: #685a6b;
 
-  --brand: #277649;
-  --brand-dark: #225f3e;
-  --brand-ink: #fff;
-  --brand-soft: #e4f0e5;
+  --brand-dark: #743e5e;
+  --brand-soft: #f6e4ee;
+  --brand-outline: var(--brand-dark);
 
-  --header-background: var(--surface);
-  --header-border: none;
-  --press-ripple: #27764940;
-  --press-ripple-on-primary: #ffffff55;
+  --header-background: linear-gradient(105deg, #fdebe0, var(--surface) 52%, #f2e6f7);
+  --header-border: linear-gradient(90deg, #e59670, #d283a1, #9b86c7);
+  --press-ripple: #a63f6340;
 
   --warning: #714707;
   --warning-bg: #fff2d9;
   --danger: #9f2a22;
   --danger-bg: #ffedeb;
 
-  --map-ground: #e1ebe1;
-  --map-grid: #d1ded2;
-  --map-drive: #197c50;
-  --map-flight: #6350b8;
+  --map-ground: #ede5eb;
+  --map-grid: #d8cadb;
+  --map-drive: #a63f63;
+  --map-flight: #684b9d;
   --map-filter: saturate(0.76);
 
-  --shadow: 0 3px 12px #162d2210;
-  --dialog-shadow: 0 18px 70px #152a3150;
-  --dialog-backdrop: #12252479;
-
-  --hero-ground: #253b30;
-  --hero-border: #80a68844;
-  --hero-text: #f5fbf4;
-  --hero-text-muted: #e0eee2;
-  --hero-caption-text: #f2f8f0;
-  --hero-overlay: linear-gradient(90deg, #13291fee 0%, #1c362ac9 33%, #172a2038 76%);
-  --hero-overlay-compact: linear-gradient(90deg, #13291fed, #1c362a78);
-  --hero-action-bg: #15271ee3;
-  --hero-action-border: #c7e9bb80;
-  --hero-primary: #c7e9bb;
-  --hero-primary-text: #17301e;
+  --shadow: 0 3px 12px #391e401a;
+  --dialog-shadow: 0 18px 70px #36223945;
+  --dialog-backdrop: #291d3170;
 }

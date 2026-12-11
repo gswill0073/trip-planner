@@ -24,7 +24,7 @@ h3 {
 }
 
 .categories button[aria-pressed='true'] {
-  border-color: var(--brand);
+  border-color: var(--brand-outline);
   background: var(--brand-soft);
   color: var(--brand-dark);
 }

@@ -79,7 +79,7 @@
 .map:focus-visible,
 .stop:focus-visible,
 .budget:focus-visible {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--brand-outline);
   border-radius: 16px;
   outline-offset: 3px;
 }
