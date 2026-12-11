@@ -19,6 +19,7 @@
 }
 .travel-options label {
   position: relative;
+  border-radius: 9px;
   cursor: pointer;
 }
 .travel-options input {
@@ -37,7 +38,7 @@
   gap: 8px;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: inherit;
   background: var(--surface-muted);
 }
 .travel-options input:checked + span {

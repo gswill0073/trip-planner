@@ -2,6 +2,7 @@
 @use 'leaflet/dist/leaflet.css';
 @use 'lucide-static/font/lucide.css';
 @use './app/theme/colors.css';
+@use './app/interaction/press-ripple/press-ripple.css';
 
 * {
   box-sizing: border-box;

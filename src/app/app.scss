@@ -1,6 +1,7 @@
 .site-header {
-  background: var(--surface);
+  background: var(--header-background);
   border-bottom: 1px solid var(--line);
+  border-image: var(--header-border) 1;
 }
 .header-content {
   margin: auto;

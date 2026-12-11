@@ -1,48 +1,52 @@
 /* Global color tokens for Waypoint. Components consume these roles with var(). */
 :root {
   color-scheme: dark;
-  --canvas: #121a18;
-  --surface: #1b2824;
-  --surface-muted: #21322c;
-  --raised: #253931;
-  --line: #354940;
-  --ink: #eef6ef;
-  --muted: #a4b9ad;
+  --canvas: #181622;
+  --surface: #231f30;
+  --surface-muted: #2d273a;
+  --raised: #352d44;
+  --line: #514461;
+  --ink: #fcf4f8;
+  --muted: #cbbacb;
 
-  --brand: #a4d2a5;
-  --brand-dark: #c3e8bf;
-  --brand-ink: #10291a;
-  --brand-soft: #2c4838;
+  --brand: #ffc39a;
+  --brand-dark: #ffdcc7;
+  --brand-ink: #392219;
+  --brand-soft: #46334f;
+
+  --header-background: linear-gradient(105deg, #392f3b, var(--surface) 52%, #3a344d);
+  --header-border: linear-gradient(90deg, var(--brand), var(--map-drive), var(--map-flight));
+  --press-ripple: #f7a8bc66;
+  --press-ripple-on-primary: #713c4b57;
 
   --warning: #f6cd82;
   --warning-bg: #3e3123;
   --danger: #ffb4ad;
   --danger-bg: #412a28;
 
-  --map-ground: #253530;
-  --map-grid: #354843;
-  --map-drive: #6cce98;
-  --map-flight: #a99bfb;
+  --map-ground: #292739;
+  --map-grid: #42394f;
+  --map-drive: #f7a8bc;
+  --map-flight: #c7b8ff;
   --map-filter: invert(0.92) hue-rotate(174deg) saturate(0.66) brightness(0.92) contrast(1.04);
 
-  --shadow: 0 3px 12px #08110c28;
+  --shadow: 0 3px 12px #100b1a40;
 
-  --dialog-shadow: 0 18px 70px #152a3150;
-  --dialog-backdrop: #12252479;
+  --dialog-shadow: 0 18px 70px #130d2070;
+  --dialog-backdrop: #120c1b90;
   --marker-shadow: 0 2px 7px #0007;
 
-  /* Photo-backed content uses the same colors in both modes. */
-  --hero-ground: #253b30;
-  --hero-border: #80a68844;
-  --hero-text: #f5fbf4;
-  --hero-text-muted: #e0eee2;
-  --hero-caption-text: #f2f8f0;
-  --hero-overlay: linear-gradient(90deg, #13291fee 0%, #1c362ac9 33%, #172a2038 76%);
-  --hero-overlay-compact: linear-gradient(90deg, #13291fed, #1c362a78);
-  --hero-action-bg: #15271ee3;
-  --hero-action-border: #c7e9bb80;
-  --hero-primary: #c7e9bb;
-  --hero-primary-text: #17301e;
+  --hero-ground: #352b3d;
+  --hero-border: #c7b8ff45;
+  --hero-text: #fcf4f8;
+  --hero-text-muted: #e7d6e3;
+  --hero-caption-text: #f7e9f1;
+  --hero-overlay: linear-gradient(90deg, #211a2bee 0%, #32223dc9 33%, #34243b38 76%);
+  --hero-overlay-compact: linear-gradient(90deg, #211a2bed, #382b4478);
+  --hero-action-bg: #231b30e3;
+  --hero-action-border: #ffc39a80;
+  --hero-primary: var(--brand);
+  --hero-primary-text: var(--brand-ink);
 }
 
 :root[data-theme='light'] {
@@ -60,6 +64,11 @@
   --brand-ink: #fff;
   --brand-soft: #e4f0e5;
 
+  --header-background: var(--surface);
+  --header-border: none;
+  --press-ripple: #27764940;
+  --press-ripple-on-primary: #ffffff55;
+
   --warning: #714707;
   --warning-bg: #fff2d9;
   --danger: #9f2a22;
@@ -72,4 +81,18 @@
   --map-filter: saturate(0.76);
 
   --shadow: 0 3px 12px #162d2210;
+  --dialog-shadow: 0 18px 70px #152a3150;
+  --dialog-backdrop: #12252479;
+
+  --hero-ground: #253b30;
+  --hero-border: #80a68844;
+  --hero-text: #f5fbf4;
+  --hero-text-muted: #e0eee2;
+  --hero-caption-text: #f2f8f0;
+  --hero-overlay: linear-gradient(90deg, #13291fee 0%, #1c362ac9 33%, #172a2038 76%);
+  --hero-overlay-compact: linear-gradient(90deg, #13291fed, #1c362a78);
+  --hero-action-bg: #15271ee3;
+  --hero-action-border: #c7e9bb80;
+  --hero-primary: #c7e9bb;
+  --hero-primary-text: #17301e;
 }
