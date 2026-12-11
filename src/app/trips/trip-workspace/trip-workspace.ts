@@ -114,7 +114,13 @@ export class TripWorkspace {
     if (this.selectionId() === id) this.map()?.focusStop();
     else this.selectionId.set(id);
     if (reveal && window.matchMedia('(max-width: 800px)').matches) {
-      afterNextRender(() => this.detail()?.nativeElement.focus(), { injector: this.injector });
+      afterNextRender(
+        () => {
+          const detail = this.detail()?.nativeElement;
+          if (detail) this.jumpTo(detail);
+        },
+        { injector: this.injector },
+      );
     }
   }
 
@@ -124,7 +130,13 @@ export class TripWorkspace {
   }
 
   protected focusMap(): void {
-    this.mapRegion()?.nativeElement.focus();
+    const region = this.mapRegion()?.nativeElement;
+    if (region) this.jumpTo(region);
+  }
+
+  protected jumpTo(region: HTMLElement): void {
+    region.focus({ preventScroll: true });
+    region.scrollIntoView({ block: 'start' });
   }
 
   protected editLeg(leg: Leg): void {

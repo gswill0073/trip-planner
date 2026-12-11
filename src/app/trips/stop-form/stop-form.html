@@ -4,6 +4,11 @@
   (dismissed)="cancelled.emit()"
 >
   <form class="planner-form" [hidden]="exploring()" ngNativeValidate (ngSubmit)="save()">
+    @if (!stop() && leg(); as route) {
+      <p class="route-context">
+        <i class="icon icon-route" aria-hidden="true"></i> Leg to {{ route.destination.place.name }}
+      </p>
+    }
     <app-place-input
       #placeInput
       fieldId="stop-place"
@@ -21,19 +26,42 @@
       <i class="icon icon-compass" aria-hidden="true"></i> Explore stop ideas
       <i class="icon icon-chevron-right" aria-hidden="true"></i>
     </button>
-    <div class="form-row">
-      <label>Arrive <input type="date" name="arrivalDate" [(ngModel)]="arrivalDate" /></label>
-      <label
-        >Leave
-        <input type="date" name="departureDate" [(ngModel)]="departureDate" [min]="arrivalDate()"
-      /></label>
-    </div>
+    <details
+      #dates
+      class="optional-details"
+      [open]="!!(stop()?.arrivalDate || stop()?.departureDate)"
+    >
+      <summary>Stop dates <span>(optional)</span></summary>
+      <div class="optional-content form-row">
+        <label>
+          Arrive
+          <input
+            type="date"
+            name="arrivalDate"
+            [(ngModel)]="arrivalDate"
+            (invalid)="dates.open = true"
+          />
+        </label>
+        <label>
+          Leave
+          <input
+            type="date"
+            name="departureDate"
+            [(ngModel)]="departureDate"
+            [min]="arrivalDate()"
+            (invalid)="dates.open = true"
+          />
+        </label>
+      </div>
+    </details>
     @if (error()) {
       <p class="notice error" role="alert">{{ error() }}</p>
     }
     <div class="dialog-actions">
       <button type="button" class="button secondary" (click)="cancelled.emit()">Cancel</button>
-      <button type="submit" class="button primary">Save stop</button>
+      <button type="submit" class="button primary">
+        {{ stop() ? 'Save changes' : 'Add stop' }}
+      </button>
     </div>
   </form>
   @if (exploring()) {

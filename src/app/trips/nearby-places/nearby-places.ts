@@ -21,8 +21,8 @@ export class NearbyPlaces {
     this.purpose() === 'destination' ? DESTINATION_CATEGORIES : NEARBY_CATEGORIES,
   );
   protected readonly category = linkedSignal({
-    source: () => this.area(),
-    computation: () => (this.purpose() === 'destination' ? this.categories()[0] : undefined),
+    source: () => (this.purpose() === 'activity' ? this.area() : this.purpose()),
+    computation: (context) => (context === 'destination' ? this.categories()[0] : undefined),
   });
   protected readonly nearby = resource({
     params: () => {

@@ -16,7 +16,8 @@
   text-decoration: underline;
 }
 .trip-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px;
   justify-content: space-between;
   align-items: flex-start;
@@ -24,10 +25,9 @@
 }
 .trip-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
-.map-jump {
+.section-navigation {
   display: none;
 }
 .trip-header h1 {
@@ -65,16 +65,17 @@
   display: grid;
   gap: 16px;
 }
-.itinerary,
 .route-column {
   min-width: 0;
 }
+.itinerary,
 .map,
 .budget,
 .stop {
   min-width: 0;
   scroll-margin-top: 12px;
 }
+.itinerary:focus-visible,
 .map:focus-visible,
 .stop:focus-visible,
 .budget:focus-visible {
@@ -118,18 +119,43 @@
 }
 
 @media (max-width: 800px) {
-  .map-jump {
-    display: inline-flex;
+  .trip-header {
+    margin-bottom: 10px;
+  }
+  .budget-jump {
+    display: none;
+  }
+  .section-navigation {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 9px 0;
+    margin-bottom: 8px;
+    background: var(--canvas);
+  }
+  .section-navigation .button {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .itinerary,
+  .map,
+  .budget,
+  .stop {
+    scroll-margin-top: calc(70px + env(safe-area-inset-top, 0px));
   }
   .planner-layout {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 430px) {
-  .trip-header {
-    flex-wrap: wrap;
+@media (max-width: 550px) {
+  .edit-trip {
+    width: 44px;
+    padding: 0;
   }
-  .trip-actions .button {
-    padding-inline: 11px;
+  .edit-trip span {
+    display: none;
   }
 }
