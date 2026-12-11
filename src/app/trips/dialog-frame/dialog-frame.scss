@@ -6,10 +6,10 @@ dialog {
   border-radius: 20px;
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 18px 70px #152a3150;
+  box-shadow: var(--dialog-shadow);
 }
 dialog::backdrop {
-  background: #12252479;
+  background: var(--dialog-backdrop);
 }
 .dialog-header {
   position: sticky;

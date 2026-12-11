@@ -48,7 +48,8 @@
   left: 16px;
   top: -100px;
   padding: 12px;
-  background: white;
+  background: var(--brand);
+  color: var(--brand-ink);
   z-index: 2000;
 }
 .skip-link:focus {

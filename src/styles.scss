@@ -1,56 +1,7 @@
 @use '@fontsource-variable/manrope/wght.css';
 @use 'leaflet/dist/leaflet.css';
 @use 'lucide-static/font/lucide.css';
-
-:root {
-  color-scheme: dark;
-  --canvas: #121a18;
-  --surface: #1b2824;
-  --surface-muted: #21322c;
-  --raised: #253931;
-  --line: #354940;
-  --ink: #eef6ef;
-  --muted: #a4b9ad;
-  --brand: #a4d2a5;
-  --brand-dark: #c3e8bf;
-  --brand-ink: #10291a;
-  --brand-soft: #2c4838;
-  --warning: #f6cd82;
-  --warning-bg: #3e3123;
-  --danger: #ffb4ad;
-  --danger-bg: #412a28;
-  --map-ground: #253530;
-  --map-grid: #354843;
-  --map-drive: #6cce98;
-  --map-flight: #a99bfb;
-  --map-filter: invert(0.92) hue-rotate(174deg) saturate(0.66) brightness(0.92) contrast(1.04);
-  --shadow: 0 3px 12px #08110c28;
-}
-
-:root[data-theme='light'] {
-  color-scheme: light;
-  --canvas: #f3f6f2;
-  --surface: #fff;
-  --surface-muted: #f5f8f4;
-  --raised: #eef4ee;
-  --line: #d8e3da;
-  --ink: #142820;
-  --muted: #50685b;
-  --brand: #277649;
-  --brand-dark: #225f3e;
-  --brand-ink: #fff;
-  --brand-soft: #e4f0e5;
-  --warning: #714707;
-  --warning-bg: #fff2d9;
-  --danger: #9f2a22;
-  --danger-bg: #ffedeb;
-  --map-ground: #e1ebe1;
-  --map-grid: #d1ded2;
-  --map-drive: #197c50;
-  --map-flight: #6350b8;
-  --map-filter: saturate(0.76);
-  --shadow: 0 3px 12px #162d2210;
-}
+@use './app/theme/colors.css';
 
 * {
   box-sizing: border-box;
@@ -307,7 +258,7 @@ p {
   place-items: center;
   font-size: 11px;
   font-weight: 900;
-  box-shadow: 0 2px 7px #0007;
+  box-shadow: var(--marker-shadow);
 }
 .waypoint-marker.selected {
   outline: 3px solid var(--brand);
