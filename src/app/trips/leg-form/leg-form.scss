@@ -19,6 +19,7 @@
 }
 .travel-options label {
   position: relative;
+  border-radius: 9px;
   cursor: pointer;
 }
 .travel-options input {
@@ -37,15 +38,15 @@
   gap: 8px;
   min-height: 44px;
   border: 1px solid var(--line);
-  border-radius: 9px;
+  border-radius: inherit;
   background: var(--surface-muted);
 }
 .travel-options input:checked + span {
   color: var(--brand-dark);
-  border-color: var(--brand);
+  border-color: var(--brand-outline);
   background: var(--brand-soft);
 }
 .travel-options input:focus-visible + span {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--brand-outline);
   outline-offset: 3px;
 }

@@ -1,6 +1,7 @@
 .site-header {
-  background: var(--surface);
+  background: var(--header-background);
   border-bottom: 1px solid var(--line);
+  border-image: var(--header-border) 1;
 }
 .header-content {
   margin: auto;
@@ -48,7 +49,8 @@
   left: 16px;
   top: -100px;
   padding: 12px;
-  background: white;
+  background: var(--brand);
+  color: var(--brand-ink);
   z-index: 2000;
 }
 .skip-link:focus {

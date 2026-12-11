@@ -1,0 +1,28 @@
+.press-ripple-anchor {
+  position: relative;
+}
+
+.press-ripple-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  border-radius: inherit;
+  pointer-events: none;
+}
+
+.press-ripple-wave {
+  position: absolute;
+  border-radius: 50%;
+  background: var(--press-ripple);
+}
+
+:is(.primary, .skip-link, .waypoint-marker) > .press-ripple-layer .press-ripple-wave {
+  background: var(--press-ripple-on-primary);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .press-ripple-layer {
+    display: none;
+  }
+}

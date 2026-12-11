@@ -1,0 +1,86 @@
+/* Global color tokens for Waypoint. Components consume these roles with var(). */
+:root {
+  color-scheme: dark;
+  --canvas: #181622;
+  --surface: #231f30;
+  --surface-muted: #2d273a;
+  --raised: #352d44;
+  --line: #514461;
+  --ink: #fcf4f8;
+  --muted: #cbbacb;
+
+  --brand: #ffc39a;
+  --brand-dark: #ffdcc7;
+  --brand-ink: #392219;
+  --brand-soft: #46334f;
+  --brand-outline: var(--brand);
+
+  --header-background: linear-gradient(105deg, #392f3b, var(--surface) 52%, #3a344d);
+  --header-border: linear-gradient(90deg, var(--brand), var(--map-drive), var(--map-flight));
+  --press-ripple: #f7a8bc66;
+  --press-ripple-on-primary: #713c4b57;
+
+  --warning: #f6cd82;
+  --warning-bg: #3e3123;
+  --danger: #ffb4ad;
+  --danger-bg: #412a28;
+
+  --map-ground: #292739;
+  --map-grid: #42394f;
+  --map-drive: #f7a8bc;
+  --map-flight: #c7b8ff;
+  --map-filter: invert(0.92) hue-rotate(174deg) saturate(0.66) brightness(0.92) contrast(1.04);
+
+  --shadow: 0 3px 12px #100b1a40;
+
+  --dialog-shadow: 0 18px 70px #130d2070;
+  --dialog-backdrop: #120c1b90;
+  --marker-shadow: 0 2px 7px #0007;
+
+  /* Keep text legible over the hero photo in both modes. */
+  --hero-ground: #352b3d;
+  --hero-border: #c7b8ff45;
+  --hero-text: #fcf4f8;
+  --hero-text-muted: #e7d6e3;
+  --hero-caption-text: #f7e9f1;
+  --hero-overlay: linear-gradient(90deg, #211a2bee 0%, #32223dc9 33%, #34243b38 76%);
+  --hero-overlay-compact: linear-gradient(90deg, #211a2bed, #382b4478);
+  --hero-action-bg: #231b30e3;
+  --hero-action-border: #ffc39a80;
+  --hero-primary: var(--brand);
+  --hero-primary-text: var(--brand-ink);
+}
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --canvas: #fff7f1;
+  --surface: #fffcfa;
+  --surface-muted: #f4eaf5;
+  --raised: #ebdeee;
+  --line: #d9c8dc;
+  --ink: #39283e;
+  --muted: #685a6b;
+
+  --brand-dark: #743e5e;
+  --brand-soft: #f6e4ee;
+  --brand-outline: var(--brand-dark);
+
+  --header-background: linear-gradient(105deg, #fdebe0, var(--surface) 52%, #f2e6f7);
+  --header-border: linear-gradient(90deg, #e59670, #d283a1, #9b86c7);
+  --press-ripple: #a63f6340;
+
+  --warning: #714707;
+  --warning-bg: #fff2d9;
+  --danger: #9f2a22;
+  --danger-bg: #ffedeb;
+
+  --map-ground: #ede5eb;
+  --map-grid: #d8cadb;
+  --map-drive: #a63f63;
+  --map-flight: #684b9d;
+  --map-filter: saturate(0.76);
+
+  --shadow: 0 3px 12px #391e401a;
+  --dialog-shadow: 0 18px 70px #36223945;
+  --dialog-backdrop: #291d3170;
+}

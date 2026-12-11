@@ -31,7 +31,7 @@
 }
 .leg-card.selected,
 .leg-card:has(.open-destination:hover) {
-  border-color: var(--brand);
+  border-color: var(--brand-outline);
 }
 .leg-heading {
   display: flex;
@@ -70,7 +70,7 @@
   outline: none;
 }
 .open-destination:focus-visible::after {
-  outline: 2px solid var(--brand);
+  outline: 2px solid var(--brand-outline);
   outline-offset: 3px;
 }
 .mode-icon {
