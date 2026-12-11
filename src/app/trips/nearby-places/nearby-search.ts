@@ -12,7 +12,14 @@ const CACHE_DURATION = 10 * 60_000;
 const KILOMETERS_PER_MILE = 1.609344;
 const RESULT_LIMIT = 12;
 
-export const NEARBY_CATEGORIES = [
+export interface NearbyCategory {
+  label: string;
+  mapQuery: string;
+  radius: number;
+  tags: string[];
+}
+
+export const NEARBY_CATEGORIES: NearbyCategory[] = [
   {
     label: 'Kid-friendly',
     mapQuery: 'family attractions',
@@ -47,9 +54,17 @@ export const NEARBY_CATEGORIES = [
     radius: 5,
     tags: ['amenity:restaurant', 'amenity:cafe', 'amenity:food_court', 'amenity:ice_cream'],
   },
-] satisfies readonly { label: string; mapQuery: string; radius: number; tags: string[] }[];
+];
 
-export type NearbyCategory = (typeof NEARBY_CATEGORIES)[number];
+export const DESTINATION_CATEGORIES: NearbyCategory[] = [
+  {
+    label: 'Cities & towns',
+    mapQuery: 'cities and towns',
+    radius: 40,
+    tags: ['place:city', 'place:town'],
+  },
+  ...NEARBY_CATEGORIES.filter(({ label }) => label !== 'Food'),
+];
 
 export interface NearbyPlace {
   id: string;
@@ -66,11 +81,13 @@ export class NearbySearch {
     category: NearbyCategory,
     center: Coordinates,
     signal: AbortSignal,
+    radiusMiles?: number,
   ): Promise<NearbyPlace[]> {
+    const radius = radiusMiles === undefined ? category.radius : radiusMiles * KILOMETERS_PER_MILE;
     const url = new URL('reverse', PHOTON_URL);
     url.searchParams.set('lat', String(center.latitude));
     url.searchParams.set('lon', String(center.longitude));
-    url.searchParams.set('radius', String(category.radius));
+    url.searchParams.set('radius', String(radius));
     url.searchParams.set('limit', String(RESULT_LIMIT));
     for (const tag of category.tags) url.searchParams.append('osm_tag', tag);
 
@@ -87,7 +104,7 @@ export class NearbySearch {
       const place = toSuggestion(feature);
       if (!place?.coordinates) continue;
       const miles = distanceMiles(center, place.coordinates);
-      if (miles * KILOMETERS_PER_MILE > category.radius) continue;
+      if (miles * KILOMETERS_PER_MILE > radius) continue;
       const id = [
         place.name.toLowerCase(),
         place.coordinates.latitude.toFixed(4),

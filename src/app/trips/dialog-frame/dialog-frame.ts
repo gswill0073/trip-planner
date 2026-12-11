@@ -4,6 +4,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   input,
   output,
   viewChild,
@@ -19,7 +20,9 @@ export class DialogFrame {
   readonly heading = input.required<string>();
   readonly dismissed = output<void>();
   protected readonly storageError = inject(TripStore).storageError;
+  private readonly injector = inject(Injector);
   private readonly dialog = viewChild.required<ElementRef<HTMLDialogElement>>('dialog');
+  private readonly title = viewChild.required<ElementRef<HTMLElement>>('title');
 
   constructor() {
     const lifecycle = inject(DestroyRef);
@@ -41,5 +44,17 @@ export class DialogFrame {
         });
       });
     });
+  }
+
+  focusAfterRender(target?: HTMLElement): void {
+    afterNextRender(
+      () => {
+        const dialog = this.dialog().nativeElement;
+        if (!dialog.open) return;
+        if (!target) dialog.scrollTop = 0;
+        (target ?? this.title().nativeElement).focus();
+      },
+      { injector: this.injector },
+    );
   }
 }

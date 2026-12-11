@@ -87,6 +87,12 @@ export class TripWorkspace {
     () => this.trip()?.legs.at(-1)?.destination.place ?? null,
   );
   protected readonly editor = signal<TripEditor | null>(null);
+  protected readonly stopLeg = computed(() => {
+    const editor = this.editor();
+    return editor?.kind === 'stop'
+      ? this.trip()?.legs.find((leg) => leg.id === editor.legId)
+      : undefined;
+  });
   protected readonly deletion = signal<PendingDeletion | null>(null);
   protected readonly status = signal('');
   protected readonly countStops = stopCount;

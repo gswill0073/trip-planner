@@ -141,6 +141,7 @@
         @case ('stop') {
           <app-stop-form
             [stop]="editor.stop"
+            [leg]="stopLeg()"
             (saved)="saveStop($event)"
             (cancelled)="this.editor.set(null)"
           />

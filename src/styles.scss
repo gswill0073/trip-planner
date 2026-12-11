@@ -173,6 +173,21 @@ p {
   display: grid;
   gap: 15px;
 }
+.planner-form[hidden],
+.explore-place[hidden] {
+  display: none;
+}
+.button.explore-place {
+  justify-content: flex-start;
+  background: var(--brand-soft);
+  color: var(--brand-dark);
+}
+.button.explore-place:hover {
+  border-color: var(--brand);
+}
+.explore-place .icon:last-child {
+  margin-inline-start: auto;
+}
 .planner-form label {
   display: grid;
   gap: 5px;

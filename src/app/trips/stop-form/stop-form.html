@@ -1,6 +1,26 @@
-<app-dialog-frame [heading]="stop() ? 'Edit stop' : 'Add stop'" (dismissed)="cancelled.emit()">
-  <form class="planner-form" ngNativeValidate (ngSubmit)="save()">
-    <app-place-input fieldId="stop-place" label="Place" [required]="true" [(draft)]="place" />
+<app-dialog-frame
+  #frame
+  [heading]="exploring() ? 'Explore stop ideas' : stop() ? 'Edit stop' : 'Add stop'"
+  (dismissed)="cancelled.emit()"
+>
+  <form class="planner-form" [hidden]="exploring()" ngNativeValidate (ngSubmit)="save()">
+    <app-place-input
+      #placeInput
+      fieldId="stop-place"
+      label="Place"
+      [required]="true"
+      [(draft)]="place"
+    />
+    <button
+      #exploreButton
+      [hidden]="!!stop()"
+      type="button"
+      class="button secondary explore-place"
+      (click)="exploring.set(true); frame.focusAfterRender()"
+    >
+      <i class="icon icon-compass" aria-hidden="true"></i> Explore stop ideas
+      <i class="icon icon-chevron-right" aria-hidden="true"></i>
+    </button>
     <div class="form-row">
       <label>Arrive <input type="date" name="arrivalDate" [(ngModel)]="arrivalDate" /></label>
       <label
@@ -16,4 +36,14 @@
       <button type="submit" class="button primary">Save stop</button>
     </div>
   </form>
+  @if (exploring()) {
+    <app-route-place-explore
+      purpose="stop"
+      [routePlaces]="exploreAreas()"
+      (back)="exploring.set(false); frame.focusAfterRender(exploreButton)"
+      (placeSelected)="
+        placeInput.selectPlace($event); exploring.set(false); frame.focusAfterRender(exploreButton)
+      "
+    />
+  }
 </app-dialog-frame>

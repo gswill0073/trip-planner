@@ -1,7 +1,7 @@
 import { Component, computed, inject, input, model } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { EMPTY_PLACE_DRAFT, TIME_ZONES } from '../data/trip.constants';
-import type { PlaceDraft } from '../data/trip.models';
+import type { Place, PlaceDraft } from '../data/trip.models';
 import { SAMPLE_PLACES } from '../data/trip-seed';
 import { TripStore } from '../data/trip-store';
 import { legStops, placeDraft } from '../data/trip-utils';
@@ -50,7 +50,7 @@ export class PlaceInput {
     this.draft.set({ ...details, name });
   }
 
-  protected selectPlace(place: PlaceSuggestion): void {
+  selectPlace(place: Place): void {
     this.manuallyEditedDetails = false;
     this.draft.set(placeDraft(place));
   }

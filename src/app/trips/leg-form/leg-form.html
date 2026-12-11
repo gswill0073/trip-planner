@@ -1,5 +1,9 @@
-<app-dialog-frame [heading]="leg() ? 'Edit leg' : 'Add leg'" (dismissed)="cancelled.emit()">
-  <form class="planner-form" ngNativeValidate (ngSubmit)="save()">
+<app-dialog-frame
+  #frame
+  [heading]="exploring() ? 'Explore destinations' : leg() ? 'Edit leg' : 'Add leg'"
+  (dismissed)="cancelled.emit()"
+>
+  <form class="planner-form" [hidden]="exploring()" ngNativeValidate (ngSubmit)="save()">
     <label
       >Travel mode
       <select name="mode" [(ngModel)]="mode" autofocus>
@@ -10,11 +14,22 @@
     </label>
     <app-place-input fieldId="leg-origin" label="Origin" [(draft)]="origin" />
     <app-place-input
+      #destinationInput
       fieldId="leg-destination"
       label="Destination"
       [required]="true"
       [(draft)]="destination"
     />
+    <button
+      #exploreButton
+      [hidden]="!!leg()"
+      type="button"
+      class="button secondary explore-place"
+      (click)="exploring.set(true); frame.focusAfterRender()"
+    >
+      <i class="icon icon-compass" aria-hidden="true"></i> Explore destinations
+      <i class="icon icon-chevron-right" aria-hidden="true"></i>
+    </button>
     <div class="form-row">
       <label
         >Departure (local) <input type="datetime-local" name="departure" [(ngModel)]="departure"
@@ -37,4 +52,17 @@
       <button type="submit" class="button primary">Save leg</button>
     </div>
   </form>
+  @if (exploring()) {
+    <app-route-place-explore
+      purpose="destination"
+      [routePlaces]="exploreAreas()"
+      [mode]="mode()"
+      (back)="exploring.set(false); frame.focusAfterRender(exploreButton)"
+      (placeSelected)="
+        destinationInput.selectPlace($event);
+        exploring.set(false);
+        frame.focusAfterRender(exploreButton)
+      "
+    />
+  }
 </app-dialog-frame>

@@ -1,8 +1,9 @@
 import { DecimalPipe } from '@angular/common';
 import { Component, computed, inject, input, linkedSignal, output, resource } from '@angular/core';
-import type { Stop } from '../data/trip.models';
+import type { Place } from '../data/trip.models';
+import { placesMatch } from '../data/trip-utils';
 import type { PlaceSuggestion } from '../place-search/place-search';
-import { NEARBY_CATEGORIES, NearbySearch, type NearbyCategory } from './nearby-search';
+import { DESTINATION_CATEGORIES, NEARBY_CATEGORIES, NearbySearch } from './nearby-search';
 
 @Component({
   selector: 'app-nearby-places',
@@ -11,26 +12,41 @@ import { NEARBY_CATEGORIES, NearbySearch, type NearbyCategory } from './nearby-s
   styleUrl: './nearby-places.scss',
 })
 export class NearbyPlaces {
-  readonly stop = input.required<Stop>();
-  readonly activitySelected = output<PlaceSuggestion>();
+  readonly area = input.required<Place>();
+  readonly purpose = input<'activity' | 'destination' | 'stop'>('activity');
+  readonly radiusMiles = input<number>();
+  readonly placeSelected = output<PlaceSuggestion>();
   private readonly search = inject(NearbySearch);
-  protected readonly categories = NEARBY_CATEGORIES;
+  protected readonly categories = computed(() =>
+    this.purpose() === 'destination' ? DESTINATION_CATEGORIES : NEARBY_CATEGORIES,
+  );
   protected readonly category = linkedSignal({
-    source: () => this.stop().id,
-    computation: (): NearbyCategory | undefined => undefined,
+    source: () => this.area(),
+    computation: () => (this.purpose() === 'destination' ? this.categories()[0] : undefined),
   });
-  private readonly center = computed(() => this.stop().place.coordinates);
   protected readonly nearby = resource({
     params: () => {
       const category = this.category();
-      const coordinates = this.center();
-      return category && coordinates ? { category, coordinates } : undefined;
+      const coordinates = this.area().coordinates;
+      return category && coordinates
+        ? { category, coordinates, radius: this.radiusMiles() }
+        : undefined;
     },
     loader: ({ params, abortSignal }) =>
-      this.search.search(params.category, params.coordinates, abortSignal),
+      this.search.search(params.category, params.coordinates, abortSignal, params.radius),
+  });
+  protected readonly results = computed(() => {
+    if (!this.nearby.hasValue()) return [];
+    const results = this.nearby.value();
+    if (this.purpose() === 'activity') return results;
+    const area = this.area();
+    return results.filter(
+      ({ place }) =>
+        place.name.toLowerCase() !== area.name.toLowerCase() && !placesMatch(area, place),
+    );
   });
   protected readonly googleMapsUrl = computed(() => {
-    const { name, coordinates } = this.stop().place;
+    const { name, coordinates } = this.area();
     const area = coordinates
       ? `${name} (${coordinates.latitude.toFixed(4)}, ${coordinates.longitude.toFixed(4)})`
       : name;

@@ -48,7 +48,11 @@
   {{ status() }}
 </p>
 <p class="search-hint" [id]="fieldId() + '-hint'">
-  Pick a suggestion or use your own name.
+  {{
+    allowCustom()
+      ? 'Pick a suggestion or use your own name.'
+      : 'Pick a suggestion to start exploring.'
+  }}
   @if (showAttribution()) {
     <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer"
       >© OpenStreetMap contributors</a
