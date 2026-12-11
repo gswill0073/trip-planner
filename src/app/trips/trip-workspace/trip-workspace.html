@@ -84,7 +84,7 @@
           tabindex="-1"
           [legs]="trip.legs"
           [selectedId]="selectionId()"
-          (stopSelected)="selectStop($event, true)"
+          (stopSelected)="selectStop($event, isCompactLayout())"
         />
         <div class="stop" #detail tabindex="-1" role="region" aria-labelledby="stop-detail-title">
           @let selected = selection();

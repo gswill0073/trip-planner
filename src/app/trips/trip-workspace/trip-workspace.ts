@@ -113,15 +113,27 @@ export class TripWorkspace {
   protected selectStop(id: string, reveal = false): void {
     if (this.selectionId() === id) this.map()?.focusStop();
     else this.selectionId.set(id);
-    if (reveal && window.matchMedia('(max-width: 800px)').matches) {
+    if (reveal) {
       afterNextRender(
         () => {
           const detail = this.detail()?.nativeElement;
-          if (detail) this.jumpTo(detail);
+          const heading = detail?.querySelector('#stop-detail-title');
+          if (!heading || !detail || this.selectionId() !== id) return;
+
+          const { top, bottom } = heading.getBoundingClientRect();
+          const scrollMargin = Number.parseFloat(getComputedStyle(detail).scrollMarginTop);
+          detail.focus({ preventScroll: true });
+          if (top < scrollMargin || bottom > window.innerHeight) {
+            detail.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
         },
         { injector: this.injector },
       );
     }
+  }
+
+  protected isCompactLayout(): boolean {
+    return window.matchMedia('(max-width: 800px)').matches;
   }
 
   protected viewLocalMap(id: string): void {
@@ -197,7 +209,7 @@ export class TripWorkspace {
         }));
     if (saved) {
       this.editor.set(null);
-      this.selectStop(newStop.id, !stop);
+      this.selectStop(newStop.id, !stop && this.isCompactLayout());
     }
   }
 

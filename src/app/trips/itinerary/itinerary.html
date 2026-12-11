@@ -15,7 +15,8 @@
 
   <ol class="leg-list">
     @for (leg of legs(); track leg.id; let index = $index) {
-      <li class="leg-card">
+      @let destination = leg.destination;
+      <li class="leg-card" [class.selected]="selectedId() === destination.id">
         @if (gaps()[index]) {
           <p class="notice gap">
             <i class="icon icon-unlink" aria-hidden="true"></i> This leg starts away from the
@@ -31,16 +32,33 @@
               aria-hidden="true"
             ></i>
           </span>
-          <div>
+          <div class="leg-title">
             <p class="mode">
               {{ leg.mode === 'flight' ? 'Flight' : 'Drive' }}
               @if (leg.flightNumber) {
                 <span>· {{ leg.flightNumber }}</span>
               }
             </p>
-            <h3>{{ leg.destination.place.name }}</h3>
+            <h3>
+              <button
+                class="open-destination"
+                type="button"
+                [attr.aria-label]="'View ' + destination.place.name + ' destination details'"
+                [attr.aria-pressed]="selectedId() === destination.id"
+                (click)="stopSelected.emit(destination.id)"
+              >
+                <span>{{ destination.place.name }}</span>
+                <i class="icon icon-chevron-right" aria-hidden="true"></i>
+              </button>
+            </h3>
             @if (leg.origin) {
               <p class="origin">From {{ leg.origin.name }}</p>
+            }
+            @if (destination.activities.length) {
+              <p class="origin">
+                {{ destination.activities.length }}
+                {{ destination.activities.length === 1 ? 'activity' : 'activities' }} at destination
+              </p>
             }
           </div>
         </div>
@@ -68,44 +86,37 @@
           </div>
         }
 
-        <ul class="stop-list">
-          @for (stop of stops(leg); track stop.id) {
-            <li>
-              <button
-                class="stop-button"
-                [class.destination]="stop.id === leg.destination.id"
-                type="button"
-                [attr.aria-pressed]="selectedId() === stop.id"
-                (click)="stopSelected.emit(stop.id)"
-              >
-                <i
-                  class="icon"
-                  [class.icon-map-pin]="stop.place.coordinates"
-                  [class.icon-map-pin-off]="!stop.place.coordinates"
-                  aria-hidden="true"
-                ></i>
-                <span class="stop-name">
-                  {{ stop.place.name }}
-                  @if (stop.id === leg.destination.id || stop.activities.length) {
-                    <small>
-                      @if (stop.id === leg.destination.id) {
-                        Destination
-                        @if (stop.activities.length) {
-                          ·
-                        }
-                      }
-                      @if (stop.activities.length) {
+        @if (leg.stops.length) {
+          <ul class="stop-list" aria-label="Intermediate stops">
+            @for (stop of leg.stops; track stop.id) {
+              <li>
+                <button
+                  class="stop-button"
+                  type="button"
+                  [attr.aria-pressed]="selectedId() === stop.id"
+                  (click)="stopSelected.emit(stop.id)"
+                >
+                  <i
+                    class="icon"
+                    [class.icon-map-pin]="stop.place.coordinates"
+                    [class.icon-map-pin-off]="!stop.place.coordinates"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="stop-name">
+                    {{ stop.place.name }}
+                    @if (stop.activities.length) {
+                      <small>
                         {{ stop.activities.length }}
                         {{ stop.activities.length === 1 ? 'activity' : 'activities' }}
-                      }
-                    </small>
-                  }
-                </span>
-                <i class="icon icon-chevron-right" aria-hidden="true"></i>
-              </button>
-            </li>
-          }
-        </ul>
+                      </small>
+                    }
+                  </span>
+                  <i class="icon icon-chevron-right" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        }
         <div class="leg-actions">
           <button
             class="button secondary add-stop"
