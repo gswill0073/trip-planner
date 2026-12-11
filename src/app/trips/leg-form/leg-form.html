@@ -1,40 +1,100 @@
-<app-dialog-frame [heading]="leg() ? 'Edit leg' : 'Add leg'" (dismissed)="cancelled.emit()">
-  <form class="planner-form" ngNativeValidate (ngSubmit)="save()">
-    <label
-      >Travel mode
-      <select name="mode" [(ngModel)]="mode" autofocus>
+<app-dialog-frame
+  #frame
+  [heading]="exploring() ? 'Explore destinations' : leg() ? 'Edit leg' : 'Add leg'"
+  (dismissed)="cancelled.emit()"
+>
+  <form class="planner-form" [hidden]="exploring()" ngNativeValidate (ngSubmit)="save()">
+    <fieldset class="travel-mode">
+      <legend>Travel mode</legend>
+      <div class="travel-options">
         @for (item of modes; track item.value) {
-          <option [value]="item.value">{{ item.label }}</option>
+          <label>
+            <input type="radio" name="mode" [value]="item.value" [(ngModel)]="mode" />
+            <span><i [class]="'icon ' + item.icon" aria-hidden="true"></i>{{ item.label }}</span>
+          </label>
         }
-      </select>
-    </label>
+      </div>
+    </fieldset>
     <app-place-input fieldId="leg-origin" label="Origin" [(draft)]="origin" />
     <app-place-input
+      #destinationInput
       fieldId="leg-destination"
       label="Destination"
       [required]="true"
       [(draft)]="destination"
     />
-    <div class="form-row">
-      <label
-        >Departure (local) <input type="datetime-local" name="departure" [(ngModel)]="departure"
-      /></label>
-      <label
-        >Arrival (local) <input type="datetime-local" name="arrival" [(ngModel)]="arrival"
-      /></label>
-    </div>
-    @if (mode() === 'flight') {
-      <label
-        >Flight number
-        <input name="flightNumber" [(ngModel)]="flightNumber" maxlength="30" placeholder="Optional"
-      /></label>
-    }
+    <button
+      #exploreButton
+      [hidden]="!!leg()"
+      type="button"
+      class="button secondary explore-place"
+      (click)="exploring.set(true); frame.focusAfterRender()"
+    >
+      <i class="icon icon-compass" aria-hidden="true"></i> Explore destinations
+      <i class="icon icon-chevron-right" aria-hidden="true"></i>
+    </button>
+    <details
+      #schedule
+      class="optional-details"
+      [open]="!!(leg()?.departure || leg()?.arrival || leg()?.flightNumber)"
+    >
+      <summary>
+        {{ mode() === 'flight' ? 'Schedule and flight number' : 'Schedule' }}
+        <span>(optional)</span>
+      </summary>
+      <div class="optional-content">
+        <div class="form-row">
+          <label>
+            Departure (local)
+            <input
+              type="datetime-local"
+              name="departure"
+              [(ngModel)]="departure"
+              (invalid)="schedule.open = true"
+            />
+          </label>
+          <label>
+            Arrival (local)
+            <input
+              type="datetime-local"
+              name="arrival"
+              [(ngModel)]="arrival"
+              (invalid)="schedule.open = true"
+            />
+          </label>
+        </div>
+        @if (mode() === 'flight') {
+          <label>
+            Flight number
+            <input
+              name="flightNumber"
+              [(ngModel)]="flightNumber"
+              maxlength="30"
+              placeholder="AA123"
+            />
+          </label>
+        }
+      </div>
+    </details>
     @if (error()) {
       <p class="notice error" role="alert">{{ error() }}</p>
     }
     <div class="dialog-actions">
       <button type="button" class="button secondary" (click)="cancelled.emit()">Cancel</button>
-      <button type="submit" class="button primary">Save leg</button>
+      <button type="submit" class="button primary">{{ leg() ? 'Save changes' : 'Add leg' }}</button>
     </div>
   </form>
+  @if (exploring()) {
+    <app-route-place-explore
+      purpose="destination"
+      [routePlaces]="exploreAreas()"
+      [mode]="mode()"
+      (back)="exploring.set(false); frame.focusAfterRender(exploreButton)"
+      (placeSelected)="
+        destinationInput.selectPlace($event);
+        exploring.set(false);
+        frame.focusAfterRender(exploreButton)
+      "
+    />
+  }
 </app-dialog-frame>

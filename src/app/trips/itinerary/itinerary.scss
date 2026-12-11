@@ -1,5 +1,5 @@
 .itinerary {
-  padding: 13px 14px 14px;
+  padding: 14px;
 }
 .panel-heading {
   display: flex;
@@ -19,18 +19,59 @@
   padding: 0;
   margin: 0;
   display: grid;
-  gap: 9px;
+  gap: 12px;
 }
 .leg-card {
+  position: relative;
+  isolation: isolate;
   border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 12px;
+  border-radius: 13px;
+  padding: 13px;
   background: var(--surface-muted);
+}
+.leg-card.selected,
+.leg-card:has(.open-destination:hover) {
+  border-color: var(--brand);
 }
 .leg-heading {
   display: flex;
   align-items: flex-start;
   gap: 10px;
+}
+.leg-title {
+  flex: 1;
+  min-width: 0;
+}
+.open-destination {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.open-destination .icon {
+  color: var(--brand-dark);
+}
+.open-destination::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  border-radius: 12px;
+}
+.open-destination:focus-visible {
+  outline: none;
+}
+.open-destination:focus-visible::after {
+  outline: 2px solid var(--brand);
+  outline-offset: 3px;
 }
 .mode-icon {
   border-radius: 8px;
@@ -61,6 +102,9 @@
   font-size: 1.04rem;
   overflow-wrap: anywhere;
 }
+.origin {
+  overflow-wrap: anywhere;
+}
 .times {
   color: var(--muted);
   display: grid;
@@ -72,16 +116,30 @@
   font: inherit;
 }
 .stop-list {
-  margin-top: 9px;
-  gap: 3px;
+  margin-top: 12px;
+  gap: 2px;
+  position: relative;
+}
+.stop-list::before {
+  content: '';
+  position: absolute;
+  inset: 22px auto 22px 17px;
+  border-inline-start: 1px solid var(--line);
+}
+.stop-button,
+.add-stop,
+.leg-options summary,
+.leg-manage .icon-button {
+  position: relative;
+  z-index: 2;
 }
 .stop-button {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 10px;
   text-align: left;
   border-radius: 7px;
-  padding: 7px 8px;
+  padding: 7px 9px;
   font-size: 0.81rem;
   font-weight: 750;
   background: transparent;
@@ -96,39 +154,67 @@
   background: var(--brand-soft);
   color: var(--brand-dark);
 }
-.stop-button > span:first-of-type {
+.stop-name {
   flex: 1;
   overflow-wrap: anywhere;
+}
+.stop-name small {
+  display: block;
+  font-size: 0.73rem;
+  font-weight: 650;
+  color: var(--muted);
 }
 .stop-button i {
   color: var(--brand-dark);
 }
-.activity-count {
-  font-size: 0.72rem;
-  border-radius: 6px;
-  padding: 2px 6px;
-  background: var(--raised);
-  color: var(--ink);
+.stop-button i:first-child {
+  background: var(--surface-muted);
+  font-size: 1rem;
 }
-.leg-actions,
+.stop-button:hover i:first-child,
+.stop-button[aria-pressed='true'] i:first-child {
+  background: var(--brand-soft);
+}
+.leg-actions {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 8px;
+  align-items: start;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+.leg-options {
+  display: grid;
+  justify-items: end;
+  grid-column: 1 / -1;
+  grid-row: 1;
+  justify-self: end;
+}
+.leg-options summary {
+  list-style: none;
+}
+.leg-options summary::-webkit-details-marker {
+  display: none;
+}
+.leg-options[open] summary {
+  background: var(--raised);
+}
 .leg-manage {
   display: flex;
   flex-wrap: wrap;
   gap: 5px;
-  align-items: center;
-}
-.leg-actions {
-  margin-top: 4px;
-  justify-content: space-between;
-}
-.leg-actions .icon-button {
-  min-width: 38px;
-  width: 38px;
+  justify-content: flex-end;
+  margin-top: 8px;
 }
 .add-stop {
+  grid-column: 1;
+  grid-row: 1;
+  justify-self: start;
   padding-inline: 9px;
 }
 .gap {
+  margin-bottom: 10px;
   font-size: 0.77rem;
 }
 .gap i {

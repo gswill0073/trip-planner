@@ -25,6 +25,7 @@ npm run build
 - Start with a destination you know, or browse by trip type and region. Destination ideas include photos and points of interest, and you can save a shortlist in your browser.
 - Add drive and flight legs, enter flight information, and move whole legs with their stops and activities.
 - Add intermediate stops and edit the destination as a stop. Select a stop to zoom in when it has coordinates.
+- Explore destinations when adding a leg, or look for stops near a place on the leg or another area. Choose a search radius and category, or browse curated trip ideas for destinations. Choosing a place fills the form for review.
 - Plan activities on different dates at the same stop, with local times, duration, notes, costs and reservations.
 - Add trip costs and a budget target. Activity costs are included automatically, and totals are shown per currency.
 - Search for origins, destinations, stops and activity venues, or enter your own names. Selecting a route place fills in its map coordinates. Activity suggestions favor the stop’s area when its coordinates are available.

@@ -1,8 +1,10 @@
-<section class="nearby" aria-labelledby="nearby-title">
-  <h3 id="nearby-title">Explore nearby</h3>
-  @if (stop().place.coordinates) {
+<section class="nearby" [class.in-dialog]="purpose() !== 'activity'" aria-label="Explore nearby">
+  @if (purpose() === 'activity') {
+    <h3>Explore nearby</h3>
+  }
+  @if (area().coordinates) {
     <div class="categories" role="group" aria-label="Nearby places by category">
-      @for (option of categories; track option.label) {
+      @for (option of categories(); track option.label) {
         <button
           class="button secondary"
           type="button"
@@ -14,14 +16,15 @@
       }
     </div>
     @if (nearby.isLoading()) {
-      <p class="nearby-note" role="status">Looking for places near {{ stop().place.name }}…</p>
+      <p class="nearby-note" role="status">Looking for places near {{ area().name }}…</p>
     } @else if (nearby.error()) {
       <p class="nearby-note" role="status">
         Nearby search is unavailable. Try again or open the category in Google Maps.
       </p>
+      <button class="button secondary" type="button" (click)="nearby.reload()">Try again</button>
     } @else if (nearby.hasValue()) {
       <ul class="results">
-        @for (result of nearby.value(); track result.id) {
+        @for (result of results(); track result.id) {
           <li>
             <div>
               <strong>{{ result.place.name }}</strong>
@@ -35,10 +38,17 @@
             <button
               class="button secondary"
               type="button"
-              [attr.aria-label]="'Add ' + result.place.name + ' as an activity'"
-              (click)="activitySelected.emit(result.place)"
+              [attr.aria-label]="
+                purpose() === 'activity'
+                  ? 'Add ' + result.place.name + ' as an activity'
+                  : 'Use ' +
+                    result.place.name +
+                    ' as ' +
+                    (purpose() === 'stop' ? 'a stop' : 'the destination')
+              "
+              (click)="placeSelected.emit(result.place)"
             >
-              <i class="icon icon-plus" aria-hidden="true"></i> Add
+              {{ purpose() === 'activity' ? 'Add' : 'Use place' }}
             </button>
           </li>
         } @empty {
@@ -49,6 +59,8 @@
         Places and straight-line distances from
         <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> data.
       </p>
+    } @else if (purpose() !== 'activity') {
+      <p class="nearby-note">Choose a category to look around {{ area().name }}.</p>
     }
   } @else {
     <p class="nearby-note">Set a map pin for this stop to see nearby places here.</p>

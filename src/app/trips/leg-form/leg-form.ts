@@ -1,14 +1,15 @@
-import { Component, input, linkedSignal, output, signal } from '@angular/core';
+import { Component, computed, input, linkedSignal, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { TRAVEL_OPTIONS } from '../data/trip.constants';
 import type { Leg, LegDetails, Place, TravelMode } from '../data/trip.models';
 import { placeDraft, readOptionalPlace, readPlace } from '../data/trip-utils';
 import { DialogFrame } from '../dialog-frame/dialog-frame';
 import { PlaceInput } from '../place-input/place-input';
+import { RoutePlaceExplore } from '../route-place-explore/route-place-explore';
 
 @Component({
   selector: 'app-leg-form',
-  imports: [FormsModule, DialogFrame, PlaceInput],
+  imports: [FormsModule, DialogFrame, PlaceInput, RoutePlaceExplore],
   templateUrl: './leg-form.html',
   styleUrl: './leg-form.scss',
 })
@@ -29,6 +30,15 @@ export class LegForm {
   protected readonly arrival = linkedSignal(() => this.leg()?.arrival ?? '');
   protected readonly flightNumber = linkedSignal(() => this.leg()?.flightNumber ?? '');
   protected readonly error = signal('');
+  protected readonly exploring = signal(false);
+  protected readonly exploreAreas = computed(() => {
+    try {
+      const origin = readOptionalPlace(this.origin());
+      return origin ? [origin] : [];
+    } catch {
+      return [];
+    }
+  });
 
   protected save(): void {
     this.error.set('');

@@ -1,7 +1,7 @@
 import { DatePipe } from '@angular/common';
 import { Component, computed, input, output } from '@angular/core';
 import type { Leg, LegMove } from '../data/trip.models';
-import { legStops, localTime, placesMatch } from '../data/trip-utils';
+import { localTime, placesMatch } from '../data/trip-utils';
 
 @Component({
   selector: 'app-itinerary',
@@ -18,7 +18,6 @@ export class Itinerary {
   readonly legMoved = output<LegMove>();
   readonly stopAdded = output<string>();
   readonly stopSelected = output<string>();
-  protected readonly stops = legStops;
   protected readonly localTime = localTime;
   protected readonly gaps = computed(() =>
     this.legs().map((leg, index, legs) => {

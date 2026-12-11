@@ -16,7 +16,8 @@
   text-decoration: underline;
 }
 .trip-header {
-  display: flex;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
   gap: 14px;
   justify-content: space-between;
   align-items: flex-start;
@@ -24,10 +25,9 @@
 }
 .trip-actions {
   display: flex;
-  flex-wrap: wrap;
   gap: 8px;
 }
-.itinerary-jump {
+.section-navigation {
   display: none;
 }
 .trip-header h1 {
@@ -55,35 +55,30 @@
   font-size: 0.9rem;
   white-space: pre-wrap;
 }
-.workspace-budget {
-  margin-bottom: 14px;
-}
 .planner-layout {
   display: grid;
-  grid-template-columns: minmax(310px, 370px) minmax(0, 1fr);
-  grid-template-rows: auto 1fr;
-  grid-template-areas: 'itinerary map' 'itinerary stop';
-  gap: 14px;
+  grid-template-columns: minmax(320px, 380px) minmax(0, 1fr);
+  gap: 18px;
   align-items: start;
 }
-.itinerary {
-  grid-area: itinerary;
-  min-width: 0;
-  scroll-margin-top: 12px;
+.route-column {
+  display: grid;
+  gap: 16px;
 }
-.map {
-  grid-area: map;
+.route-column {
   min-width: 0;
-  scroll-margin-top: 12px;
 }
+.itinerary,
+.map,
+.budget,
 .stop {
-  grid-area: stop;
   min-width: 0;
   scroll-margin-top: 12px;
 }
+.itinerary:focus-visible,
 .map:focus-visible,
 .stop:focus-visible,
-.itinerary:focus-visible {
+.budget:focus-visible {
   outline: 2px solid var(--brand);
   border-radius: 16px;
   outline-offset: 3px;
@@ -124,17 +119,43 @@
 }
 
 @media (max-width: 800px) {
-  .itinerary-jump {
-    display: inline-flex;
+  .trip-header {
+    margin-bottom: 10px;
+  }
+  .budget-jump {
+    display: none;
+  }
+  .section-navigation {
+    position: sticky;
+    top: env(safe-area-inset-top, 0px);
+    z-index: 2;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 6px;
+    padding: 9px 0;
+    margin-bottom: 8px;
+    background: var(--canvas);
+  }
+  .section-navigation .button {
+    padding-inline: 7px;
+    gap: 5px;
+  }
+  .itinerary,
+  .map,
+  .budget,
+  .stop {
+    scroll-margin-top: calc(70px + env(safe-area-inset-top, 0px));
   }
   .planner-layout {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: auto;
-    grid-template-areas: 'map' 'stop' 'itinerary';
   }
 }
-@media (max-width: 430px) {
-  .trip-header {
-    flex-wrap: wrap;
+@media (max-width: 550px) {
+  .edit-trip {
+    width: 44px;
+    padding: 0;
+  }
+  .edit-trip span {
+    display: none;
   }
 }

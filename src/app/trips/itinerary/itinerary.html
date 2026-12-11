@@ -15,13 +15,14 @@
 
   <ol class="leg-list">
     @for (leg of legs(); track leg.id; let index = $index) {
-      @if (gaps()[index]) {
-        <li class="notice gap">
-          <i class="icon icon-unlink" aria-hidden="true"></i> This leg starts away from the previous
-          destination.
-        </li>
-      }
-      <li class="leg-card">
+      @let destination = leg.destination;
+      <li class="leg-card" [class.selected]="selectedId() === destination.id">
+        @if (gaps()[index]) {
+          <p class="notice gap">
+            <i class="icon icon-unlink" aria-hidden="true"></i> This leg starts away from the
+            previous destination.
+          </p>
+        }
         <div class="leg-heading">
           <span class="mode-icon" [class.flight]="leg.mode === 'flight'">
             <i
@@ -31,16 +32,33 @@
               aria-hidden="true"
             ></i>
           </span>
-          <div>
+          <div class="leg-title">
             <p class="mode">
               {{ leg.mode === 'flight' ? 'Flight' : 'Drive' }}
               @if (leg.flightNumber) {
                 <span>· {{ leg.flightNumber }}</span>
               }
             </p>
-            <h3>{{ leg.destination.place.name }}</h3>
+            <h3>
+              <button
+                class="open-destination"
+                type="button"
+                [attr.aria-label]="'View ' + destination.place.name + ' destination details'"
+                [attr.aria-pressed]="selectedId() === destination.id"
+                (click)="stopSelected.emit(destination.id)"
+              >
+                <span>{{ destination.place.name }}</span>
+                <i class="icon icon-chevron-right" aria-hidden="true"></i>
+              </button>
+            </h3>
             @if (leg.origin) {
               <p class="origin">From {{ leg.origin.name }}</p>
+            }
+            @if (destination.activities.length) {
+              <p class="origin">
+                {{ destination.activities.length }}
+                {{ destination.activities.length === 1 ? 'activity' : 'activities' }} at destination
+              </p>
             }
           </div>
         </div>
@@ -68,34 +86,37 @@
           </div>
         }
 
-        <ul class="stop-list">
-          @for (stop of stops(leg); track stop.id) {
-            <li>
-              <button
-                class="stop-button"
-                type="button"
-                [attr.aria-pressed]="selectedId() === stop.id"
-                (click)="stopSelected.emit(stop.id)"
-              >
-                <i
-                  class="icon"
-                  [class.icon-map-pin]="stop.place.coordinates"
-                  [class.icon-map-pin-off]="!stop.place.coordinates"
-                  aria-hidden="true"
-                ></i>
-                <span>{{ stop.place.name }}</span>
-                @if (stop.activities.length) {
-                  <span
-                    class="activity-count"
-                    [attr.aria-label]="stop.activities.length + ' activities'"
-                    >{{ stop.activities.length }}</span
-                  >
-                }
-                <i class="icon icon-chevron-right" aria-hidden="true"></i>
-              </button>
-            </li>
-          }
-        </ul>
+        @if (leg.stops.length) {
+          <ul class="stop-list" aria-label="Intermediate stops">
+            @for (stop of leg.stops; track stop.id) {
+              <li>
+                <button
+                  class="stop-button"
+                  type="button"
+                  [attr.aria-pressed]="selectedId() === stop.id"
+                  (click)="stopSelected.emit(stop.id)"
+                >
+                  <i
+                    class="icon"
+                    [class.icon-map-pin]="stop.place.coordinates"
+                    [class.icon-map-pin-off]="!stop.place.coordinates"
+                    aria-hidden="true"
+                  ></i>
+                  <span class="stop-name">
+                    {{ stop.place.name }}
+                    @if (stop.activities.length) {
+                      <small>
+                        {{ stop.activities.length }}
+                        {{ stop.activities.length === 1 ? 'activity' : 'activities' }}
+                      </small>
+                    }
+                  </span>
+                  <i class="icon icon-chevron-right" aria-hidden="true"></i>
+                </button>
+              </li>
+            }
+          </ul>
+        }
         <div class="leg-actions">
           <button
             class="button secondary add-stop"
@@ -103,48 +124,56 @@
             (click)="stopAdded.emit(leg.id)"
             [attr.aria-label]="'Add stop to ' + leg.destination.place.name"
           >
-            <i class="icon icon-plus" aria-hidden="true"></i> Stop
+            <i class="icon icon-plus" aria-hidden="true"></i> Add stop
           </button>
-          <span class="leg-manage">
-            <button
+          <details class="leg-options">
+            <summary
               class="icon-button"
-              type="button"
-              [disabled]="index === 0"
-              (click)="legMoved.emit({ id: leg.id, offset: -1 })"
-              [attr.aria-label]="'Move ' + leg.destination.place.name + ' up'"
-              title="Move leg up"
+              [attr.aria-label]="'Options for ' + leg.destination.place.name"
             >
-              <i class="icon icon-arrow-up" aria-hidden="true"></i>
-            </button>
-            <button
-              class="icon-button"
-              type="button"
-              [disabled]="index === legs().length - 1"
-              (click)="legMoved.emit({ id: leg.id, offset: 1 })"
-              [attr.aria-label]="'Move ' + leg.destination.place.name + ' down'"
-              title="Move leg down"
-            >
-              <i class="icon icon-arrow-down" aria-hidden="true"></i>
-            </button>
-            <button
-              class="icon-button"
-              type="button"
-              (click)="legEdited.emit(leg)"
-              [attr.aria-label]="'Edit leg to ' + leg.destination.place.name"
-              title="Edit leg"
-            >
-              <i class="icon icon-pencil" aria-hidden="true"></i>
-            </button>
-            <button
-              class="icon-button"
-              type="button"
-              (click)="legRemoved.emit(leg)"
-              [attr.aria-label]="'Remove leg to ' + leg.destination.place.name"
-              title="Remove leg"
-            >
-              <i class="icon icon-trash-2" aria-hidden="true"></i>
-            </button>
-          </span>
+              <i class="icon icon-ellipsis" aria-hidden="true"></i>
+            </summary>
+            <div class="leg-manage">
+              <button
+                class="icon-button"
+                type="button"
+                [disabled]="index === 0"
+                (click)="legMoved.emit({ id: leg.id, offset: -1 })"
+                [attr.aria-label]="'Move ' + leg.destination.place.name + ' up'"
+                title="Move leg up"
+              >
+                <i class="icon icon-arrow-up" aria-hidden="true"></i>
+              </button>
+              <button
+                class="icon-button"
+                type="button"
+                [disabled]="index === legs().length - 1"
+                (click)="legMoved.emit({ id: leg.id, offset: 1 })"
+                [attr.aria-label]="'Move ' + leg.destination.place.name + ' down'"
+                title="Move leg down"
+              >
+                <i class="icon icon-arrow-down" aria-hidden="true"></i>
+              </button>
+              <button
+                class="icon-button"
+                type="button"
+                (click)="legEdited.emit(leg)"
+                [attr.aria-label]="'Edit leg to ' + leg.destination.place.name"
+                title="Edit leg"
+              >
+                <i class="icon icon-pencil" aria-hidden="true"></i>
+              </button>
+              <button
+                class="icon-button"
+                type="button"
+                (click)="legRemoved.emit(leg)"
+                [attr.aria-label]="'Remove leg to ' + leg.destination.place.name"
+                title="Remove leg"
+              >
+                <i class="icon icon-trash-2" aria-hidden="true"></i>
+              </button>
+            </div>
+          </details>
         </div>
       </li>
     }

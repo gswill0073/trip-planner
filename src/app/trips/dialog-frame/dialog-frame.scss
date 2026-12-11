@@ -30,3 +30,16 @@ dialog::backdrop {
 .dialog-content {
   padding: 22px;
 }
+
+@media (max-width: 550px) {
+  .dialog-header,
+  .dialog-content {
+    padding-inline: 16px;
+  }
+  .dialog-header {
+    padding-block: 10px;
+  }
+  .dialog-content {
+    padding-block: 16px;
+  }
+}

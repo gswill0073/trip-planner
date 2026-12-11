@@ -87,6 +87,12 @@ export class TripWorkspace {
     () => this.trip()?.legs.at(-1)?.destination.place ?? null,
   );
   protected readonly editor = signal<TripEditor | null>(null);
+  protected readonly stopLeg = computed(() => {
+    const editor = this.editor();
+    return editor?.kind === 'stop'
+      ? this.trip()?.legs.find((leg) => leg.id === editor.legId)
+      : undefined;
+  });
   protected readonly deletion = signal<PendingDeletion | null>(null);
   protected readonly status = signal('');
   protected readonly countStops = stopCount;
@@ -107,14 +113,42 @@ export class TripWorkspace {
   protected selectStop(id: string, reveal = false): void {
     if (this.selectionId() === id) this.map()?.focusStop();
     else this.selectionId.set(id);
-    if (reveal && window.matchMedia('(max-width: 800px)').matches) {
-      afterNextRender(() => this.detail()?.nativeElement.focus(), { injector: this.injector });
+    if (reveal) {
+      afterNextRender(
+        () => {
+          const detail = this.detail()?.nativeElement;
+          const heading = detail?.querySelector('#stop-detail-title');
+          if (!heading || !detail || this.selectionId() !== id) return;
+
+          const { top, bottom } = heading.getBoundingClientRect();
+          const scrollMargin = Number.parseFloat(getComputedStyle(detail).scrollMarginTop);
+          detail.focus({ preventScroll: true });
+          if (top < scrollMargin || bottom > window.innerHeight) {
+            detail.scrollIntoView({ block: 'start', behavior: 'instant' });
+          }
+        },
+        { injector: this.injector },
+      );
     }
+  }
+
+  protected isCompactLayout(): boolean {
+    return window.matchMedia('(max-width: 800px)').matches;
   }
 
   protected viewLocalMap(id: string): void {
     this.selectStop(id);
-    this.mapRegion()?.nativeElement.focus();
+    this.focusMap();
+  }
+
+  protected focusMap(): void {
+    const region = this.mapRegion()?.nativeElement;
+    if (region) this.jumpTo(region);
+  }
+
+  protected jumpTo(region: HTMLElement): void {
+    region.focus({ preventScroll: true });
+    region.scrollIntoView({ block: 'start' });
   }
 
   protected editLeg(leg: Leg): void {
@@ -175,7 +209,7 @@ export class TripWorkspace {
         }));
     if (saved) {
       this.editor.set(null);
-      this.selectStop(newStop.id, !stop);
+      this.selectStop(newStop.id, !stop && this.isCompactLayout());
     }
   }
 

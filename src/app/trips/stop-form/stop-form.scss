@@ -1,3 +1,12 @@
 :host {
   display: contents;
 }
+.route-context {
+  color: var(--muted);
+  font-size: 0.85rem;
+  margin: 0;
+}
+.route-context .icon {
+  margin-inline-end: 5px;
+  color: var(--brand-dark);
+}

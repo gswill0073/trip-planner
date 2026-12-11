@@ -1,0 +1,109 @@
+<div class="planner-form explore">
+  <button class="button secondary back" type="button" (click)="back.emit()">
+    <i class="icon icon-arrow-left" aria-hidden="true"></i>
+    {{ purpose() === 'destination' ? 'Back to leg' : 'Back to stop' }}
+  </button>
+
+  @if (purpose() === 'destination') {
+    <div class="views" role="group" aria-label="Ways to explore destinations">
+      <button type="button" [attr.aria-pressed]="view() === 'nearby'" (click)="view.set('nearby')">
+        <i class="icon icon-map-pin" aria-hidden="true"></i> Nearby
+      </button>
+      <button type="button" [attr.aria-pressed]="view() === 'ideas'" (click)="view.set('ideas')">
+        <i class="icon icon-compass" aria-hidden="true"></i> Trip ideas
+      </button>
+    </div>
+  }
+
+  @if (view() === 'nearby') {
+    <div class="area-controls" [class.custom-area]="areaIndex() === -1">
+      @if (mappedAreas().length) {
+        <label class="route-area">
+          Search near
+          <select [(ngModel)]="areaIndex">
+            @for (place of mappedAreas(); track place; let index = $index) {
+              <option [ngValue]="index">{{ place.name }}</option>
+            }
+            <option [ngValue]="-1">Search another area</option>
+          </select>
+        </label>
+      }
+      @if (areaIndex() === -1) {
+        <div class="area-search">
+          <label for="route-explore-area">City or area</label>
+          <app-place-autocomplete
+            fieldId="route-explore-area"
+            label="City or area"
+            placeholder="Search a city, park or airport"
+            [value]="areaQuery()"
+            [allowCustom]="false"
+            [airportCodes]="true"
+            (valueChanged)="changeArea($event)"
+            (placeSelected)="selectArea($event)"
+          />
+        </div>
+      }
+      @if (area()?.coordinates) {
+        <label class="distance">
+          Within
+          <select [(ngModel)]="distance">
+            @for (miles of distances(); track miles) {
+              <option [ngValue]="miles">{{ miles }} mi</option>
+            }
+          </select>
+        </label>
+      }
+    </div>
+
+    @if (area(); as place) {
+      <app-nearby-places
+        [area]="place"
+        [purpose]="purpose()"
+        [radiusMiles]="distance()"
+        (placeSelected)="placeSelected.emit($event)"
+      />
+    }
+  } @else {
+    <div class="form-row">
+      <label>
+        Trip type
+        <select [(ngModel)]="tripType">
+          @for (type of tripTypes; track type.label) {
+            <option [ngValue]="type">{{ type.label }}</option>
+          }
+        </select>
+      </label>
+      <label>
+        Region
+        <select [(ngModel)]="region">
+          @for (option of tripType().regions; track option.label) {
+            <option [ngValue]="option">{{ option.label }}</option>
+          }
+        </select>
+      </label>
+    </div>
+    <ul class="ideas">
+      @for (idea of region().destinations; track idea.id) {
+        <li>
+          <img [src]="'destinations/' + idea.id + '.webp'" alt="" width="800" height="480" />
+          <div class="idea-body">
+            <p>{{ idea.regionLabel }}</p>
+            <h3>{{ idea.place.name }}</h3>
+            <p>{{ idea.highlights.join(' · ') }}</p>
+            <button
+              type="button"
+              class="button secondary"
+              [attr.aria-label]="'Use ' + idea.place.name + ' as the destination'"
+              (click)="placeSelected.emit(idea.place)"
+            >
+              Use place
+            </button>
+          </div>
+        </li>
+      }
+    </ul>
+    <a class="photo-credits" href="destinations/credits.html" target="_blank" rel="noopener"
+      >Photo credits</a
+    >
+  }
+</div>

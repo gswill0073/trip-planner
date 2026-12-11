@@ -20,6 +20,7 @@ export class PlaceAutocomplete {
   readonly placeholder = input.required<string>();
   readonly value = input.required<string>();
   readonly required = input(false);
+  readonly allowCustom = input(true);
   readonly autofocus = input(false);
   readonly nearby = input<Coordinates | null>(null);
   readonly airportCodes = input(false);
@@ -96,6 +97,11 @@ export class PlaceAutocomplete {
     }
     const response = this.currentResponse();
     if (!response) return 'Searching places…';
+    if (!this.allowCustom()) {
+      return response.failed
+        ? 'Place search is unavailable. Try again or choose a route place if available.'
+        : 'No matches. Try a nearby city or a more specific name.';
+    }
     return response.failed
       ? 'Place search is unavailable. You can still use what you typed.'
       : 'No matches. Add a city to your search or use what you typed.';
@@ -143,7 +149,8 @@ export class PlaceAutocomplete {
 
   protected onFocus(): void {
     if (this.airportCodes()) this.airports.preload();
-    if (this.query()) this.open.set(true);
+    const value = this.value().trim().replace(/\s+/g, ' ');
+    if (this.query() && this.query() === value) this.open.set(true);
   }
 
   protected onFocusOut(event: FocusEvent): void {
