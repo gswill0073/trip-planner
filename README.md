@@ -36,6 +36,10 @@ Airport codes for scheduled-service airports come from the bundled public-domain
 
 The route map connects points with straight lines. Selecting a stop or editing a leg zooms to its local map and connects that stop to any activities with pinned coordinates. Fit route returns to the full trip. OpenStreetMap tiles load online under the [tile usage policy](https://operations.osmfoundation.org/policies/tiles/). The itinerary and plotted points remain usable if tiles fail. The default tile endpoint lives in `trip-map.constants.ts`. The hero photo is [Jackson Lake Lodge, U.S. National Park Service](https://npgallery.nps.gov/AssetDetail/8ea61956-b47f-4413-98fd-32baf1978433), public domain.
 
+## Grand Teton hiking catalog
+
+The Hiking page can check the National Park Service trail feed in the background and add a verified hike to an existing trip. See [the TypeScript harvester](harvest-service/README.md) for local setup, hosting, and route validation.
+
 ## Project structure
 
 `src/app/trips` is organized by feature. Each component has separate TypeScript, HTML and SCSS files. Domain interfaces, configuration constants, sample data, persistence and map projection live in dedicated modules. Routes lazy-load the trip list and planner. Browser storage has a versioned schema and checks for concurrent changes before saving.

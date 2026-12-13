@@ -1,0 +1,9 @@
+/node_modules/
+/.next/
+/.vercel/
+/.workflow-data/
+/.env*
+!/.env.example
+/next-env.d.ts
+/tsconfig.tsbuildinfo
+/.swc
