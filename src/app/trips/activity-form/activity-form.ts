@@ -30,6 +30,7 @@ export class ActivityForm {
       name: activity?.name ?? venue?.name ?? '',
       location: activity?.location ?? venue?.location.slice(0, 150) ?? '',
       coordinates: activity?.coordinates ?? venue?.coordinates ?? null,
+      ...(activity?.hike ? { hike: activity.hike } : {}),
       date:
         activity?.date ??
         (this.stop().arrivalDate === this.stop().departureDate ? this.stop().arrivalDate : ''),

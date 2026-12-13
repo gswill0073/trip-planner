@@ -62,6 +62,8 @@ function activity(value: unknown): boolean {
     ]) &&
     /^[A-Z]{3}$/.test(String(value['currency'])) &&
     (value['coordinates'] === undefined || coordinates(value['coordinates'])) &&
+    (value['hike'] === undefined ||
+      (record(value['hike']) && strings(value['hike'], ['catalogId', 'sourceUrl']))) &&
     date(value['date']) &&
     time(value['startTime']) &&
     nullableNumber(value['cost']) &&
