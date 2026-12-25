@@ -167,6 +167,26 @@ export const TRIP_TYPES: TripType[] = [
     ],
   },
   {
+    label: 'National parks',
+    mode: 'drive',
+    regions: [
+      {
+        label: 'Mountain West',
+        destinations: [
+          destination(
+            'grand-teton',
+            'Grand Teton National Park',
+            'Wyoming',
+            43.7511,
+            -110.7274,
+            'America/Denver',
+            ['Jenny Lake', 'Taggart Lake'],
+          ),
+        ],
+      },
+    ],
+  },
+  {
     label: 'State parks',
     mode: 'drive',
     regions: [
